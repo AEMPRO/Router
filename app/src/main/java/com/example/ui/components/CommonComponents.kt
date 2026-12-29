@@ -55,12 +55,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AccessStatus
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.DeviceType
 import com.example.data.model.DeviceUiModel
 import com.example.data.model.Formatters
 import com.example.data.model.UsagePeriod
-import com.example.ui.theme.MonoCodeSmall
 import com.example.ui.theme.NetShieldThemeExt
 
 fun deviceTypeIcon(type: DeviceType): ImageVector = when (type) {
@@ -193,6 +193,7 @@ fun ModeChip(
     modifier: Modifier = Modifier,
 ) {
     val status = NetShieldThemeExt.status
+    val lang = NetShieldThemeExt.language
     val isWireframe = NetShieldThemeExt.tokens.isWireframe
     val isLive = mode == AppMode.LIVE
     val color = if (isLive) status.safe else status.cyan
@@ -221,7 +222,7 @@ fun ModeChip(
                     .background(color),
             )
             Text(
-                text = mode.labelAr,
+                text = mode.label(lang),
                 style = MaterialTheme.typography.labelMedium,
                 color = color,
                 fontWeight = FontWeight.Bold,
@@ -237,6 +238,7 @@ fun PeriodSegmentedControl(
     modifier: Modifier = Modifier,
 ) {
     val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
     val outerRadius = if (tokens.isWireframe) 10.dp else 14.dp
     val innerRadius = if (tokens.isWireframe) 7.dp else 10.dp
     Row(
@@ -269,7 +271,7 @@ fun PeriodSegmentedControl(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = period.labelAr,
+                    text = period.label(lang),
                     style = MaterialTheme.typography.labelLarge,
                     color = fg,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -287,6 +289,7 @@ fun DeviceTypeBadge(
     modifier: Modifier = Modifier,
 ) {
     val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
     val tileShape = RoundedCornerShape(tokens.iconTileCornerRadius)
     Box(
         modifier = modifier
@@ -306,7 +309,7 @@ fun DeviceTypeBadge(
     ) {
         Icon(
             imageVector = deviceTypeIcon(deviceType),
-            contentDescription = deviceType.labelAr,
+            contentDescription = deviceType.label(lang),
             tint = if (tokens.isWireframe) MaterialTheme.colorScheme.onSurface else accentColor,
             modifier = Modifier.size(size * 0.52f),
         )
@@ -551,10 +554,12 @@ fun AlertBanner(
 fun CountdownTimerText(
     blockUntilEpochMs: Long,
     nowFlow: StateFlow<Long>,
-    prefix: String = "يعود الإنترنت خلال: ",
+    prefix: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val nowMs by nowFlow.collectAsStateWithLifecycle()
+    val lang = NetShieldThemeExt.language
+    val resolvedPrefix = prefix ?: if (lang == AppLanguage.ARABIC) "يعود الإنترنت خلال: " else "Reconnects in: "
     val remaining = blockUntilEpochMs - nowMs
     if (remaining > 0L) {
         val warningColor = NetShieldThemeExt.status.warning
@@ -571,7 +576,7 @@ fun CountdownTimerText(
                 modifier = Modifier.size(15.dp),
             )
             Text(
-                text = "$prefix${Formatters.formatCountdown(remaining)}",
+                text = "$resolvedPrefix${Formatters.formatCountdown(remaining)}",
                 style = codeStyle.copy(fontWeight = FontWeight.Bold),
                 color = warningColor,
                 maxLines = 1,
@@ -587,8 +592,9 @@ fun RelativeTimeText(
     modifier: Modifier = Modifier,
 ) {
     val nowMs by nowFlow.collectAsStateWithLifecycle()
+    val lang = NetShieldThemeExt.language
     Text(
-        text = Formatters.formatRelativeTime(timestampEpochMs, nowMs),
+        text = Formatters.formatRelativeTime(timestampEpochMs, nowMs, lang),
         style = MaterialTheme.typography.labelSmall,
         color = NetShieldThemeExt.status.mutedText,
         maxLines = 1,

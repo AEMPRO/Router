@@ -49,12 +49,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.DeviceUiModel
 import com.example.data.model.DnsProvider
@@ -93,6 +93,9 @@ fun DashboardScreen(
 ) {
     val statusColors = NetShieldThemeExt.status
     val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     val lockedDevices = uiState.lockedDevices
     val warningDevices = uiState.warningDevices
     val topDevices = uiState.topDevices
@@ -136,14 +139,14 @@ fun DashboardScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.app_name),
+                            text = strings.appTitle,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "راوتر ZTE H188A",
+                            text = strings.routerModel,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -163,7 +166,7 @@ fun DashboardScreen(
                     ) {
                         Icon(
                             imageVector = if (tokens.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                            contentDescription = if (tokens.isDark) "الوضع النهاري" else "الوضع الليلي",
+                            contentDescription = strings.toggleThemeCd,
                             tint = MaterialTheme.colorScheme.secondary,
                         )
                     }
@@ -180,7 +183,7 @@ fun DashboardScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = stringResource(R.string.cd_refresh),
+                                contentDescription = strings.refresh,
                                 tint = MaterialTheme.colorScheme.secondary,
                             )
                         }
@@ -205,7 +208,7 @@ fun DashboardScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                     AsyncImage(
                         model = R.drawable.img_router_hero_1798552478986,
-                        contentDescription = stringResource(R.string.cd_router_banner),
+                        contentDescription = strings.routerBannerCd,
                         placeholder = previewPainter,
                         error = previewPainter,
                         contentScale = ContentScale.Crop,
@@ -248,34 +251,44 @@ fun DashboardScreen(
                             }
                             StatusPill(
                                 text = when {
-                                    uiState.settings.mode == AppMode.PREVIEW -> "جاهز للمعاينة"
-                                    uiState.connectionStatus.isConnected -> "متصل بالراوتر"
-                                    else -> "غير متصل"
+                                    uiState.isRefreshing -> if (isAr) "جاري الفحص" else "Scanning"
+                                    uiState.settings.mode == AppMode.PREVIEW -> strings.dashPreview
+                                    uiState.connectionStatus.hasRouterControl -> strings.dashConnected
+                                    uiState.connectionStatus.isWifiConnected -> if (isAr) "واي فاي نشط" else "Wi-Fi Active"
+                                    else -> if (isAr) "غير متصل" else "Offline"
                                 },
-                                color = if (uiState.connectionStatus.isConnected || uiState.settings.mode == AppMode.PREVIEW) {
-                                    statusColors.safe
-                                } else {
-                                    statusColors.danger
+                                color = when {
+                                    uiState.connectionStatus.hasRouterControl || uiState.settings.mode == AppMode.PREVIEW -> statusColors.safe
+                                    uiState.connectionStatus.isWifiConnected -> statusColors.warning
+                                    else -> statusColors.danger
                                 },
-                                containerColor = if (uiState.connectionStatus.isConnected || uiState.settings.mode == AppMode.PREVIEW) {
-                                    statusColors.safeContainer
-                                } else {
-                                    statusColors.dangerContainer
+                                containerColor = when {
+                                    uiState.connectionStatus.hasRouterControl || uiState.settings.mode == AppMode.PREVIEW -> statusColors.safeContainer
+                                    uiState.connectionStatus.isWifiConnected -> statusColors.warningContainer
+                                    else -> statusColors.dangerContainer
                                 },
                             )
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = uiState.settings.routerHost,
+                                text = buildString {
+                                    append(uiState.connectionStatus.gatewayIp.ifBlank { uiState.settings.routerHost })
+                                    if (uiState.connectionStatus.wifiSubnet.isNotBlank()) {
+                                        append("  •  ")
+                                        append(uiState.connectionStatus.wifiSubnet)
+                                    }
+                                },
                                 style = tokens.codeSmallStyle,
                                 color = if (tokens.isWireframe) MaterialTheme.colorScheme.onSurface else statusColors.cyan,
                             )
                             Text(
-                                text = uiState.connectionStatus.message.ifBlank { "إدارة كاملة للأجهزة والحصص والتطبيقات" },
+                                text = uiState.connectionStatus.message.ifBlank {
+                                    if (isAr) "إدارة كاملة للأجهزة والحصص والتطبيقات" else "Full control over devices, quotas & apps"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Row(
@@ -290,11 +303,7 @@ fun DashboardScreen(
                                     modifier = Modifier.size(14.dp),
                                 )
                                 Text(
-                                    text = if (uiState.settings.dnsProvider == DnsProvider.NONE) {
-                                        "DNS: غير مرتبط (اضبط من الإعدادات)"
-                                    } else {
-                                        "DNS: ${uiState.settings.dnsProvider.labelAr}"
-                                    },
+                                    text = "DNS: ${uiState.settings.dnsProvider.label(lang)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -312,21 +321,21 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 MiniStatCard(
-                    label = "متصلون الآن",
+                    label = if (isAr) "متصلون الآن" else "Online Now",
                     value = uiState.onlineCount.toString(),
                     icon = Icons.Rounded.Wifi,
                     accent = statusColors.safe,
                     modifier = Modifier.weight(1f),
                 )
                 MiniStatCard(
-                    label = "محظور/مقفول",
+                    label = strings.dashBlockedLabel,
                     value = uiState.blockedCount.toString(),
                     icon = Icons.Rounded.Block,
                     accent = statusColors.danger,
                     modifier = Modifier.weight(1f),
                 )
                 MiniStatCard(
-                    label = "قريب من 80%",
+                    label = if (isAr) "قريب من 80%" else "Near 80%",
                     value = uiState.warning80Count.toString(),
                     icon = Icons.Rounded.WarningAmber,
                     accent = statusColors.warning,
@@ -335,13 +344,52 @@ fun DashboardScreen(
             }
         }
 
+        // Live Wi-Fi / Router Control Action Banners
+        if (uiState.settings.mode == AppMode.LIVE && !uiState.isRefreshing) {
+            if (!uiState.connectionStatus.isWifiConnected) {
+                item(key = "wifi_offline_banner") {
+                    AlertBanner(
+                        title = if (isAr) "غير متصل بشبكة Wi-Fi" else "Not connected to Wi-Fi",
+                        subtitle = if (isAr) {
+                            "اتصل بشبكة الواي فاي الخاصة بك واضغط إعادة الفحص لاكتشاف الأجهزة المتصلة."
+                        } else {
+                            "Connect to your Wi-Fi network and tap Rescan to discover connected devices."
+                        },
+                        isCritical = true,
+                        actionLabel = if (isAr) "إعادة الفحص" else "Rescan",
+                        onAction = onRefresh,
+                        modifier = Modifier.testTag("wifi_offline_banner"),
+                    )
+                }
+            } else if (uiState.connectionStatus.requiresRouterPassword) {
+                item(key = "router_password_banner") {
+                    AlertBanner(
+                        title = if (isAr) {
+                            "الراوتر المكتشف: ${uiState.connectionStatus.gatewayIp}"
+                        } else {
+                            "Detected Router: ${uiState.connectionStatus.gatewayIp}"
+                        },
+                        subtitle = if (isAr) {
+                            "تم رصد أجهزة الواي فاي! أدخل كلمة مرور الراوتر لتفعيل قطع وفصل الإنترنت عن الأجهزة."
+                        } else {
+                            "Wi-Fi devices scanned! Enter your router admin password to enable device blocking."
+                        },
+                        isCritical = false,
+                        actionLabel = if (isAr) "إدخال كلمة المرور" else "Router Login",
+                        onAction = onOpenSettings,
+                        modifier = Modifier.testTag("router_password_banner"),
+                    )
+                }
+            }
+        }
+
         // Critical 100% Quota Lock Banners
         items(lockedDevices, key = { "lock_${it.mac}" }) { device ->
             AlertBanner(
-                title = "مقفول لتجاوز 100% — ${device.displayName}",
-                subtitle = "لن يعود الإنترنت تلقائياً حتى تعيد تشغيله أو تزيد الحصة.",
+                title = "${strings.dashExceeded100Restore} — ${device.displayName}",
+                subtitle = if (isAr) "لن يعود الإنترنت تلقائياً حتى تعيد تشغيله أو تزيد الحصة." else "Internet remains paused until you restore or raise the quota.",
                 isCritical = true,
-                actionLabel = "إعادة فتح",
+                actionLabel = strings.dashRestoreNow,
                 onAction = { onRestoreDevice(device.mac) },
                 modifier = Modifier.testTag("quota_lock_banner_${device.mac}"),
             )
@@ -351,10 +399,10 @@ fun DashboardScreen(
         items(warningDevices, key = { "warn_${it.mac}" }) { device ->
             val pct = (device.highestQuotaRatio * 100).toInt()
             AlertBanner(
-                title = "تنبيه $pct% — ${device.displayName}",
-                subtitle = "اقترب الجهاز من الحصة وسيتم فصله تلقائياً عند 100%.",
+                title = "${strings.dashCloseTo80} ($pct%) — ${device.displayName}",
+                subtitle = if (isAr) "اقترب الجهاز من الحصة وسيتم فصله تلقائياً عند 100%." else "Approaching quota limit; auto-locks at 100%.",
                 isCritical = false,
-                actionLabel = "تفاصيل",
+                actionLabel = strings.devicesManage,
                 onAction = { onOpenDevice(device.mac) },
                 modifier = Modifier.testTag("quota_warn_banner_${device.mac}"),
             )
@@ -376,7 +424,7 @@ fun DashboardScreen(
                     RadialUsageGauge(
                         usedMb = uiState.totalUsageMb,
                         quotaMb = uiState.totalQuotaMb,
-                        label = "استهلاك ${uiState.selectedPeriod.labelAr}",
+                        label = "${strings.dashTotalConsumption} (${uiState.selectedPeriod.label(lang)})",
                         size = 148.dp,
                     )
                     Column(
@@ -385,31 +433,31 @@ fun DashboardScreen(
                     ) {
                         Column {
                             Text(
-                                text = "إجمالي الأجهزة",
+                                text = strings.dashAllDevices,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = "${uiState.devices.size} أجهزة مسجلة",
+                                text = if (isAr) "${uiState.devices.size} أجهزة مسجلة" else "${uiState.devices.size} registered",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                         Column {
                             Text(
-                                text = "مجموع الحصص المحددة",
+                                text = strings.dashTotalQuotas,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = uiState.totalQuotaMb?.let { Formatters.formatData(it) } ?: "غير محددة",
+                                text = uiState.totalQuotaMb?.let { Formatters.formatData(it) } ?: strings.unlimited,
                                 style = tokens.metricMediumStyle,
                                 color = if (tokens.isWireframe) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary,
                             )
                         }
                         if (uiState.lockedCount > 0) {
                             StatusPill(
-                                text = "${uiState.lockedCount} مقفول للحصة",
+                                text = "${uiState.lockedCount} ${strings.statusQuotaLocked}",
                                 color = statusColors.danger,
                                 containerColor = statusColors.dangerContainer,
                                 icon = Icons.Rounded.Lock,
@@ -427,24 +475,24 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 QuickActionTile(
-                    title = "فصل مؤقت للكل",
-                    subtitle = "30 دقيقة",
+                    title = strings.dashPauseAll30m,
+                    subtitle = if (isAr) "30 دقيقة" else "30 min",
                     icon = Icons.Rounded.PauseCircle,
                     accent = statusColors.warning,
                     onClick = onPauseAll,
                     modifier = Modifier.weight(1f).testTag("quick_pause_all_button"),
                 )
                 QuickActionTile(
-                    title = "إدارة الأجهزة",
-                    subtitle = "${uiState.devices.size} جهاز",
+                    title = strings.devicesManage,
+                    subtitle = if (isAr) "${uiState.devices.size} جهاز" else "${uiState.devices.size} devices",
                     icon = Icons.Rounded.Tune,
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = onOpenDevices,
                     modifier = Modifier.weight(1f).testTag("quick_open_devices_button"),
                 )
                 QuickActionTile(
-                    title = "ربط DNS",
-                    subtitle = uiState.settings.dnsProvider.labelAr,
+                    title = strings.dashDnsSettings,
+                    subtitle = uiState.settings.dnsProvider.label(lang),
                     icon = Icons.Rounded.Dns,
                     accent = statusColors.cyan,
                     onClick = onOpenSettings,
@@ -456,8 +504,8 @@ fun DashboardScreen(
         // Top Consumers Section
         item {
             SectionHeader(
-                title = "الأكثر استهلاكاً (${uiState.selectedPeriod.labelAr})",
-                actionText = "عرض الكل",
+                title = "${strings.dashTopConsumers} (${uiState.selectedPeriod.label(lang)})",
+                actionText = strings.dashViewAll,
                 onAction = onOpenDevices,
             )
         }
@@ -617,18 +665,19 @@ private fun CompactDeviceRow(
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
+                val lang = NetShieldThemeExt.language
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     StatusPill(
-                        text = device.accessStatus.labelAr,
+                        text = device.accessStatus.label(lang),
                         color = accent,
                         containerColor = container,
                         icon = deviceStatusIcon(device.accessStatus),
                     )
                     Text(
-                        text = "${device.band.labelAr} • ${Formatters.formatDurationMinutes(device.durationMin(period))}",
+                        text = "${device.band.label(lang)} • ${Formatters.formatDurationMinutes(device.durationMin(period), lang)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

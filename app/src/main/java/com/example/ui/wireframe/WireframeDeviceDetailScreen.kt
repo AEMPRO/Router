@@ -31,12 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.data.model.ConnectionBand
+import com.example.data.model.AppLanguage
 import com.example.data.model.DeviceType
 import com.example.data.model.DeviceUiModel
 import com.example.data.model.Formatters
 import com.example.data.model.TrackedApp
 import com.example.data.model.UsagePeriod
+import com.example.ui.theme.NetShieldThemeExt
 
 /**
  * Faithful implementation of `device-details_4d5de04c.html`, with the exact back header,
@@ -58,13 +59,18 @@ fun WireframeDeviceDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     var rangeIdx by remember { mutableIntStateOf(0) }
-    val ranges = remember { listOf("Today", "Weekly", "Monthly") }
+    val ranges = remember(lang) {
+        if (isAr) listOf("اليوم", "أسبوعي", "شهري") else listOf("Today", "Weekly", "Monthly")
+    }
     var showEditDialog by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
         WfBackHeader(
-            title = "Device Details",
+            title = if (isAr) "تفاصيل الجهاز" else "Device Details",
             unreadAlertsCount = unreadAlertsCount,
             onBack = onBack,
             onToggleTheme = onToggleTheme,
@@ -77,16 +83,12 @@ fun WireframeDeviceDetailScreen(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Device not found", style = WfBodySm, color = wf.mutedForeground)
+                Text(strings.detailNotFound, style = WfBodySm, color = wf.mutedForeground)
             }
             return@Column
         }
 
-        val bandEn = when (device.band) {
-            ConnectionBand.WIFI_5G -> "5 GHz"
-            ConnectionBand.WIFI_24G -> "2.4 GHz"
-            ConnectionBand.LAN -> "Ethernet"
-        }
+        val bandLabel = device.band.label(lang)
 
         val period = when (rangeIdx) {
             1 -> UsagePeriod.WEEKLY
@@ -101,28 +103,18 @@ fun WireframeDeviceDetailScreen(
                 .take(3)
         }
 
-        val legend = remember(topApps) {
-            fun label(app: TrackedApp?): String = when (app) {
-                TrackedApp.YOUTUBE -> "YouTube"
-                TrackedApp.TIKTOK -> "TikTok"
-                TrackedApp.INSTAGRAM -> "Instagram"
-                TrackedApp.FACEBOOK -> "Facebook"
-                TrackedApp.NETFLIX -> "Netflix"
-                TrackedApp.SNAPCHAT -> "Snapchat"
-                TrackedApp.GAMING -> "Gaming"
-                else -> "Web"
-            }
+        val legend = remember(topApps, lang) {
             Triple(
-                label(topApps.getOrNull(0)?.app ?: TrackedApp.YOUTUBE),
-                label(topApps.getOrNull(1)?.app ?: TrackedApp.TIKTOK),
-                label(topApps.getOrNull(2)?.app ?: TrackedApp.INSTAGRAM),
+                (topApps.getOrNull(0)?.app ?: TrackedApp.YOUTUBE).label(lang),
+                (topApps.getOrNull(1)?.app ?: TrackedApp.TIKTOK).label(lang),
+                (topApps.getOrNull(2)?.app ?: TrackedApp.INSTAGRAM).label(lang),
             )
         }
 
         val xLabels = when (rangeIdx) {
-            1 -> listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-            2 -> listOf("W1", "W2", "W3", "W4")
-            else -> listOf("6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM")
+            1 -> if (isAr) listOf("إث", "ثل", "أر", "خم", "جم", "سب", "أح") else listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+            2 -> if (isAr) listOf("أسبوع 1", "أسبوع 2", "أسبوع 3", "أسبوع 4") else listOf("W1", "W2", "W3", "W4")
+            else -> if (isAr) listOf("6 ص", "9 ص", "12 م", "3 م", "6 م", "9 م") else listOf("6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM")
         }
 
         val seriesTop = when (rangeIdx) {
@@ -166,13 +158,17 @@ fun WireframeDeviceDetailScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = "Connected via $bandEn · ZTE ZXHN H188A V1.0",
+                                    text = if (isAr) {
+                                        "متصل عبر $bandLabel · ZTE ZXHN H188A V1.0"
+                                    } else {
+                                        "Connected via $bandLabel · ZTE ZXHN H188A V1.0"
+                                    },
                                     style = WfBodySm,
                                     color = wf.mutedForeground,
                                 )
                             }
                             WfDefaultButton(
-                                text = "Edit",
+                                text = strings.edit,
                                 onClick = { showEditDialog = true },
                                 compact = true,
                                 tag = "wf_detail_edit_btn",
@@ -184,7 +180,7 @@ fun WireframeDeviceDetailScreen(
 
             item(key = "chart") {
                 WfMultiLineChartCard(
-                    title = "App Consumption Breakdown",
+                    title = if (isAr) "توزيع استهلاك التطبيقات" else "App Consumption Breakdown",
                     rangeLabel = ranges[rangeIdx],
                     rangeOptions = ranges,
                     onSelectRange = { rangeIdx = it },
@@ -206,20 +202,20 @@ fun WireframeDeviceDetailScreen(
                 ) {
                     if (device.isBlocked) {
                         WfDefaultButton(
-                            text = "Restore Access",
+                            text = if (isAr) "إعادة التشغيل" else "Restore Access",
                             onClick = onRestore,
                             modifier = Modifier.weight(1f),
                             tag = "wf_detail_restore_btn",
                         )
                     } else {
                         WfDefaultButton(
-                            text = "Pause 30m",
+                            text = if (isAr) "إيقاف 30 د" else "Pause 30m",
                             onClick = { onBlockTimed(30) },
                             modifier = Modifier.weight(1f),
                             tag = "wf_detail_pause_btn",
                         )
                         WfDefaultButton(
-                            text = "Block Device",
+                            text = if (isAr) "حظر الجهاز" else "Block Device",
                             onClick = onBlockPermanent,
                             modifier = Modifier.weight(1f),
                             tag = "wf_detail_block_btn",
@@ -230,7 +226,7 @@ fun WireframeDeviceDetailScreen(
 
             item(key = "apps_heading") {
                 Text(
-                    text = "App Access Controls",
+                    text = if (isAr) "التحكم في التطبيقات" else "App Access Controls",
                     style = WfH4,
                     color = wf.foreground,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
@@ -251,27 +247,18 @@ fun WireframeDeviceDetailScreen(
                     TrackedApp.GAMING -> Icons.Outlined.Games
                     TrackedApp.BROWSING -> Icons.Outlined.Block
                 }
-                val appEn = when (item.app) {
-                    TrackedApp.YOUTUBE -> "YouTube"
-                    TrackedApp.TIKTOK -> "TikTok"
-                    TrackedApp.INSTAGRAM -> "Instagram"
-                    TrackedApp.FACEBOOK -> "Facebook"
-                    TrackedApp.NETFLIX -> "Netflix"
-                    TrackedApp.SNAPCHAT -> "Snapchat"
-                    TrackedApp.GAMING -> "Gaming"
-                    TrackedApp.BROWSING -> "Browsing"
-                }
+                val appLabel = item.app.label(lang)
                 WfOutlinedListItem(
                     icon = icon,
-                    title = appEn,
-                    badge = if (item.isBlocked) "Blocked" else "Allowed",
-                    meta = "${Formatters.formatData(item.usedMb(period))} · ${Formatters.formatDurationMinutes(item.durationMin(period))}",
+                    title = appLabel,
+                    badge = if (item.isBlocked) strings.wfDetailAppBlocked else strings.wfDetailAppAllowed,
+                    meta = "${Formatters.formatData(item.usedMb(period))} · ${Formatters.formatDurationMinutes(item.durationMin(period), lang)}",
                     alignTop = false,
                     trailing = {
                         WfSwitch(
                             checked = item.isBlocked,
                             onCheckedChange = { onToggleAppBlock(item.app, it) },
-                            contentDescription = "Block $appEn",
+                            contentDescription = if (isAr) "حظر $appLabel" else "Block $appLabel",
                             tag = "wf_detail_app_switch_${item.app.id}",
                         )
                     },

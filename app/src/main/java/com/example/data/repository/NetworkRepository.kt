@@ -11,6 +11,7 @@ import com.example.data.model.AlertEventUi
 import com.example.data.model.AlertSeverity
 import com.example.data.model.AlertType
 import com.example.data.model.AppDesignStyle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.AppThemeMode
 import com.example.data.model.AppUsageItem
@@ -28,6 +29,7 @@ import com.example.data.model.ScheduleRule
 import com.example.data.model.TrackedApp
 import com.example.data.model.UsagePeriod
 import com.example.data.remote.DnsFilterClient
+import com.example.data.remote.LanNetworkScanner
 import com.example.data.remote.RouterResult
 import com.example.data.remote.ZteRouterClient
 import com.example.notifications.QuotaNotifier
@@ -42,19 +44,24 @@ import java.util.Calendar
 class NetworkRepository(
     private val dao: NetShieldDao,
     private val prefsStore: SecurePrefsStore,
+    private val lanScanner: LanNetworkScanner,
     private val routerClient: ZteRouterClient,
     private val dnsClient: DnsFilterClient,
     private val notifier: QuotaNotifier,
 ) {
     val settingsFlow: Flow<ConnectionSettings> = prefsStore.settingsFlow
 
+    private fun msg(lang: AppLanguage, ar: String, en: String): String =
+        if (lang == AppLanguage.ARABIC) ar else en
+
     private val _connectionStatus = MutableStateFlow(
         RouterConnectionStatus(
-            isConnected = true,
+            isConnected = false,
+            isLoading = true,
             isDnsConnected = false,
-            message = "وضع المعاينة التفاعلي جاهز للتجربة",
-            dnsMessage = "اربط NextDNS أو AdGuard من الإعدادات للتفعيل الحقيقي",
-            lastSyncEpochMs = System.currentTimeMillis(),
+            message = "جاري فحص شبكة الواي فاي...",
+            dnsMessage = "اربط NextDNS أو AdGuard من الإعدادات لحظر التطبيقات",
+            lastSyncEpochMs = 0L,
         )
     )
     val connectionStatus: StateFlow<RouterConnectionStatus> = _connectionStatus.asStateFlow()
@@ -103,6 +110,18 @@ class NetworkRepository(
         }
     }
 
+    suspend fun initializeAndScan(): String {
+        val settings = prefsStore.getSettings()
+        if (settings.mode == AppMode.PREVIEW) {
+            ensureSeeded()
+            checkExpiredTimedBlocks()
+            return refreshAll()
+        }
+        purgePreviewMockRows()
+        checkExpiredTimedBlocks()
+        return refreshAll()
+    }
+
     suspend fun ensureSeeded() {
         if (dao.countDevices() == 0) {
             dao.upsertDevices(PreviewDataSeeder.seedDevices())
@@ -113,84 +132,267 @@ class NetworkRepository(
         }
     }
 
+    private suspend fun purgePreviewMockRows() {
+        dao.deleteDevicesByMacs(PreviewDataSeeder.PREVIEW_MACS)
+        dao.deleteAppUsageByMacs(PreviewDataSeeder.PREVIEW_MACS)
+        dao.deleteSchedulesByMacs(PreviewDataSeeder.PREVIEW_MACS)
+    }
+
+    fun detectWifiGatewayIp(): String? = lanScanner.detectActiveWifiLink()?.gatewayIp
+
     suspend fun refreshAll(): String {
-        val settings = prefsStore.getSettings()
+        var settings = prefsStore.getSettings()
+        val lang = settings.language
         if (settings.mode == AppMode.PREVIEW) {
+            ensureSeeded()
             checkExpiredTimedBlocks()
             _connectionStatus.value = RouterConnectionStatus(
                 isConnected = true,
                 isLoading = false,
+                isWifiConnected = false,
+                requiresRouterPassword = false,
+                hasRouterControl = false,
+                routerModel = "ZTE ZXHN H188A (Demo)",
                 isDnsConnected = false,
-                message = "تم تحديث بيانات المعاينة بنجاح",
+                message = msg(lang, "وضع المعاينة التفاعلي (بيانات تجريبية)", "Interactive preview mode (demo data)"),
                 dnsMessage = if (settings.dnsProvider == DnsProvider.NONE) {
-                    "وضع المعاينة يحاكي حظر التطبيقات عبر DNS"
+                    msg(lang, "وضع المعاينة يحاكي حظر التطبيقات عبر DNS", "Preview mode simulates DNS app blocking")
                 } else {
-                    "تم حفظ إعدادات ${settings.dnsProvider.labelAr}"
+                    msg(lang, "تم حفظ إعدادات ${settings.dnsProvider.label(lang)}", "${settings.dnsProvider.label(lang)} settings saved")
                 },
                 lastSyncEpochMs = System.currentTimeMillis(),
             )
-            return "تم تحديث البيانات (وضع المعاينة)"
+            return msg(lang, "تم تحديث البيانات (وضع المعاينة)", "Data refreshed (Preview Mode)")
         }
 
-        _connectionStatus.value = _connectionStatus.value.copy(isLoading = true)
-        val routerRes = routerClient.fetchConnectedDevices(
-            host = settings.routerHost,
-            username = settings.routerUsername,
-            password = settings.routerPassword,
+        purgePreviewMockRows()
+        _connectionStatus.value = _connectionStatus.value.copy(
+            isLoading = true,
+            message = msg(lang, "جاري فحص شبكة الواي فاي والأجهزة المتصلة...", "Scanning Wi-Fi network for connected devices..."),
         )
 
-        var routerOk = false
-        var routerMsg: String
-        when (routerRes) {
-            is RouterResult.Error -> {
-                routerMsg = routerRes.messageAr
+        // Step 1: Real Android Wi-Fi & LAN scan (no password required)
+        val lanScan = lanScanner.scanLocalNetwork(lang)
+        if (!lanScan.isWifiConnected) {
+            val existing = dao.getAllDevicesOnce()
+            if (existing.isNotEmpty()) {
+                dao.upsertDevices(existing.map { it.copy(isOnline = false) })
             }
-            is RouterResult.Success -> {
-                routerOk = true
-                val existing = dao.getAllDevicesOnce().associateBy { it.mac }
-                val now = System.currentTimeMillis()
-                val merged = routerRes.data.map { host ->
-                    val prev = existing[host.mac]
-                    prev?.copy(
-                        originalName = host.name,
-                        ipAddress = host.ipAddress,
-                        band = host.band.name,
-                        isOnline = host.isOnline,
-                        lastSeenEpochMs = now,
-                    ) ?: DeviceEntity(
-                        mac = host.mac,
-                        originalName = host.name,
-                        deviceType = host.deviceType.name,
-                        ipAddress = host.ipAddress,
-                        band = host.band.name,
-                        signalPercent = 85,
-                        isOnline = host.isOnline,
-                        accessStatus = AccessStatus.ACTIVE.name,
-                        dailyUsedMb = 0.0,
-                        weeklyUsedMb = 0.0,
-                        monthlyUsedMb = 0.0,
-                        dailyDurationMin = 0,
-                        weeklyDurationMin = 0,
-                        monthlyDurationMin = 0,
-                        lastSeenEpochMs = now,
-                    )
+            val offlineMsg = msg(
+                lang,
+                "غير متصل بشبكة Wi-Fi — اتصل بشبكة الواي فاي ثم أعد الفحص",
+                "Not connected to Wi-Fi — connect to a Wi-Fi network and rescan",
+            )
+            _connectionStatus.value = RouterConnectionStatus(
+                isConnected = false,
+                isLoading = false,
+                isWifiConnected = false,
+                requiresRouterPassword = false,
+                hasRouterControl = false,
+                routerModel = msg(lang, "لا يوجد اتصال Wi-Fi", "No Wi-Fi Connection"),
+                message = offlineMsg,
+                dnsMessage = msg(lang, "خدمة DNS غير مرتبطة", "DNS service not linked"),
+                isDnsConnected = false,
+                lastSyncEpochMs = System.currentTimeMillis(),
+            )
+            return offlineMsg
+        }
+
+        // Auto-detect and adopt real gateway IP if user hasn't customized a non-default gateway
+        val detectedGateway = lanScan.gatewayIp
+        if (!detectedGateway.isNullOrBlank() &&
+            (settings.routerHost.isBlank() || settings.routerHost == "192.168.1.1") &&
+            settings.routerHost != detectedGateway
+        ) {
+            prefsStore.setRouterHost(detectedGateway)
+            settings = settings.copy(routerHost = detectedGateway)
+        }
+        val effectiveGateway = settings.routerHost.ifBlank { detectedGateway ?: "192.168.1.1" }
+
+        // Step 2: Optional authenticated ZTE router host fetch (for true MACs, bands & blocking control)
+        var hasRouterControl = false
+        var routerErrorMsg: String? = null
+        val routerHosts = if (settings.routerPassword.isNotBlank()) {
+            when (
+                val res = routerClient.fetchConnectedDevices(
+                    host = effectiveGateway,
+                    username = settings.routerUsername,
+                    password = settings.routerPassword,
+                    lang = lang,
+                )
+            ) {
+                is RouterResult.Success -> {
+                    hasRouterControl = true
+                    res.data
                 }
-                if (merged.isNotEmpty()) {
-                    dao.upsertDevices(merged)
+                is RouterResult.Error -> {
+                    routerErrorMsg = res.messageAr
+                    emptyList()
                 }
-                routerMsg = "تم جلب ${routerRes.data.size} جهاز من الراوتر بنجاح"
             }
+        } else {
+            emptyList()
+        }
+
+        // Step 3: Merge real LAN-discovered devices + real Router hosts by IP/MAC
+        val now = System.currentTimeMillis()
+        val existingDevices = dao.getAllDevicesOnce()
+        val existingByMac = existingDevices.associateBy { it.mac }.toMutableMap()
+        val existingByIp = existingDevices.associateBy { it.ipAddress }
+
+        val lanByIp = lanScan.hosts.associateBy { it.ipAddress }
+        val routerByIp = routerHosts.associateBy { it.ipAddress }
+        val mergedEntities = mutableListOf<DeviceEntity>()
+        val seenKeys = mutableSetOf<String>()
+
+        // First ingest authenticated router hosts (authoritative MACs)
+        for (rHost in routerHosts) {
+            val lanMatch = lanByIp[rHost.ipAddress]
+            // Migrate any earlier LAN:<ip> placeholder row to this real hardware MAC
+            val placeholderId = "LAN:${rHost.ipAddress}"
+            val placeholderRow = existingByMac[placeholderId]
+            if (placeholderRow != null && placeholderId != rHost.mac) {
+                dao.migrateAppUsageMac(placeholderId, rHost.mac)
+                dao.migrateSchedulesMac(placeholderId, rHost.mac)
+                dao.deleteDeviceByMac(placeholderId)
+                existingByMac.remove(placeholderId)
+            }
+
+            val prev = existingByMac[rHost.mac] ?: placeholderRow
+            val bestName = when {
+                !rHost.name.startsWith("جهاز متصل") && !rHost.name.startsWith("Connected Device") -> rHost.name
+                lanMatch != null -> lanMatch.name
+                else -> rHost.name
+            }
+            val entity = prev?.copy(
+                mac = rHost.mac,
+                originalName = bestName,
+                ipAddress = rHost.ipAddress,
+                band = rHost.band.name,
+                isOnline = rHost.isOnline || lanMatch != null,
+                lastSeenEpochMs = now,
+            ) ?: DeviceEntity(
+                mac = rHost.mac,
+                originalName = bestName,
+                deviceType = (lanMatch?.deviceType ?: rHost.deviceType).name,
+                ipAddress = rHost.ipAddress,
+                band = rHost.band.name,
+                signalPercent = if (rHost.band == ConnectionBand.LAN) 100 else 88,
+                isOnline = rHost.isOnline || lanMatch != null,
+                accessStatus = AccessStatus.ACTIVE.name,
+                dailyUsedMb = 0.0,
+                weeklyUsedMb = 0.0,
+                monthlyUsedMb = 0.0,
+                dailyDurationMin = 0,
+                weeklyDurationMin = 0,
+                monthlyDurationMin = 0,
+                lastSeenEpochMs = now,
+            )
+            mergedEntities.add(entity)
+            seenKeys.add(rHost.mac)
+        }
+
+        // Next ingest any LAN-scanned devices not already covered by router host list
+        for (lanHost in lanScan.hosts) {
+            if (routerByIp.containsKey(lanHost.ipAddress)) continue
+            val existingSameIp = existingByIp[lanHost.ipAddress]
+            val targetId = when {
+                lanHost.macAddress != null -> lanHost.macAddress
+                existingSameIp != null && !existingSameIp.mac.startsWith("LAN:") -> existingSameIp.mac
+                else -> lanHost.identifier
+            }
+            if (targetId in seenKeys) continue
+
+            // If we now learned a real ARP MAC for an earlier LAN:<ip> row, migrate it
+            val placeholderId = "LAN:${lanHost.ipAddress}"
+            val placeholderRow = existingByMac[placeholderId]
+            if (placeholderRow != null && targetId != placeholderId) {
+                dao.migrateAppUsageMac(placeholderId, targetId)
+                dao.migrateSchedulesMac(placeholderId, targetId)
+                dao.deleteDeviceByMac(placeholderId)
+                existingByMac.remove(placeholderId)
+            }
+
+            val prev = existingByMac[targetId] ?: placeholderRow
+            val entity = prev?.copy(
+                mac = targetId,
+                originalName = lanHost.name,
+                ipAddress = lanHost.ipAddress,
+                band = lanHost.band.name,
+                isOnline = true,
+                lastSeenEpochMs = now,
+            ) ?: DeviceEntity(
+                mac = targetId,
+                originalName = lanHost.name,
+                deviceType = lanHost.deviceType.name,
+                ipAddress = lanHost.ipAddress,
+                band = lanHost.band.name,
+                signalPercent = if (lanHost.isGateway || lanHost.band == ConnectionBand.LAN) 100 else 86,
+                isOnline = true,
+                accessStatus = AccessStatus.ACTIVE.name,
+                dailyUsedMb = 0.0,
+                weeklyUsedMb = 0.0,
+                monthlyUsedMb = 0.0,
+                dailyDurationMin = 0,
+                weeklyDurationMin = 0,
+                monthlyDurationMin = 0,
+                lastSeenEpochMs = now,
+            )
+            mergedEntities.add(entity)
+            seenKeys.add(targetId)
+        }
+
+        // Mark devices no longer visible on the LAN/router as offline instead of keeping phantom active flags
+        for (old in existingDevices) {
+            if (old.mac !in seenKeys && old.mac !in PreviewDataSeeder.PREVIEW_MACS) {
+                mergedEntities.add(old.copy(isOnline = false))
+            }
+        }
+
+        if (mergedEntities.isNotEmpty()) {
+            dao.upsertDevices(mergedEntities)
+        }
+
+        val activeFoundCount = mergedEntities.count { it.isOnline }
+        val requiresRouterPassword = settings.routerPassword.isBlank()
+        val routerModelLabel = lanScan.routerModelHint?.takeIf { it.isNotBlank() }
+            ?: msg(lang, "راوتر الشبكة ($effectiveGateway)", "Wi-Fi Gateway ($effectiveGateway)")
+
+        val routerMsg = when {
+            hasRouterControl -> msg(
+                lang,
+                "متصل بالراوتر ($effectiveGateway) — تم رصد $activeFoundCount جهاز حقيقي",
+                "Router linked ($effectiveGateway) — $activeFoundCount live devices found",
+            )
+            requiresRouterPassword -> msg(
+                lang,
+                "تم رصد $activeFoundCount جهاز على ${lanScan.subnetCidr ?: "Wi-Fi"} — أدخل كلمة مرور الراوتر للتحكم الكامل",
+                "Found $activeFoundCount devices on ${lanScan.subnetCidr ?: "Wi-Fi"} — enter router password for full control",
+            )
+            routerErrorMsg != null -> msg(
+                lang,
+                "تم رصد $activeFoundCount جهاز عبر الواي فاي | الراوتر: $routerErrorMsg",
+                "Found $activeFoundCount via Wi-Fi | Router: $routerErrorMsg",
+            )
+            else -> msg(
+                lang,
+                "تم فحص الواي فاي ورصد $activeFoundCount جهاز متصل",
+                "Wi-Fi scanned — $activeFoundCount connected devices",
+            )
         }
 
         var dnsOk = false
-        var dnsMsg = "خدمة DNS غير مرتبطة"
+        var dnsMsg = msg(lang, "خدمة DNS غير مرتبطة", "DNS service not linked")
         if (settings.dnsProvider != DnsProvider.NONE) {
             when (val dnsRes = dnsClient.fetchAnalyticsSummary(settings)) {
                 is RouterResult.Error -> dnsMsg = dnsRes.messageAr
                 is RouterResult.Success -> {
                     dnsOk = true
-                    dnsMsg = "${settings.dnsProvider.labelAr}: ${dnsRes.data.totalQueries} طلب (${dnsRes.data.blockedQueries} محظور)"
-                    // Sync global blocked status flags for known services
+                    dnsMsg = msg(
+                        lang,
+                        "${settings.dnsProvider.label(lang)}: ${dnsRes.data.totalQueries} طلب (${dnsRes.data.blockedQueries} محظور)",
+                        "${settings.dnsProvider.label(lang)}: ${dnsRes.data.totalQueries} queries (${dnsRes.data.blockedQueries} blocked)",
+                    )
                     val devices = dao.getAllDevicesOnce()
                     val updates = mutableListOf<DeviceAppUsageEntity>()
                     devices.forEach { d ->
@@ -211,8 +413,15 @@ class NetworkRepository(
         checkExpiredTimedBlocks()
 
         _connectionStatus.value = RouterConnectionStatus(
-            isConnected = routerOk,
+            isConnected = true,
             isLoading = false,
+            isWifiConnected = true,
+            requiresRouterPassword = requiresRouterPassword,
+            hasRouterControl = hasRouterControl,
+            wifiSubnet = lanScan.subnetCidr.orEmpty(),
+            localIp = lanScan.localIp.orEmpty(),
+            gatewayIp = effectiveGateway,
+            routerModel = routerModelLabel,
             isDnsConnected = dnsOk,
             message = routerMsg,
             dnsMessage = dnsMsg,
@@ -222,7 +431,7 @@ class NetworkRepository(
     }
 
     suspend fun testRouterConnection(settings: ConnectionSettings): RouterResult<String> {
-        return routerClient.testLogin(settings.routerHost, settings.routerUsername, settings.routerPassword)
+        return routerClient.testLogin(settings.routerHost, settings.routerUsername, settings.routerPassword, settings.language)
     }
 
     suspend fun testDnsConnection(settings: ConnectionSettings): RouterResult<String> {
@@ -232,15 +441,24 @@ class NetworkRepository(
     suspend fun saveSettings(settings: ConnectionSettings) {
         prefsStore.saveSettings(settings)
         if (settings.mode == AppMode.PREVIEW) {
+            ensureSeeded()
             _connectionStatus.value = _connectionStatus.value.copy(
                 isConnected = true,
-                message = "تم التفعيل في وضع المعاينة للتجربة",
+                requiresRouterPassword = false,
+                message = msg(settings.language, "تم التفعيل في وضع المعاينة للتجربة", "Preview mode active for testing"),
             )
+        } else {
+            refreshAll()
         }
     }
 
     suspend fun switchMode(mode: AppMode) {
         prefsStore.setMode(mode)
+        if (mode == AppMode.PREVIEW) {
+            ensureSeeded()
+        } else {
+            purgePreviewMockRows()
+        }
         refreshAll()
     }
 
@@ -256,6 +474,23 @@ class NetworkRepository(
         prefsStore.setBreezeAccent(accent)
     }
 
+    suspend fun setLanguage(language: AppLanguage) {
+        prefsStore.setLanguage(language)
+        val settings = prefsStore.getSettings()
+        if (settings.mode == AppMode.PREVIEW) {
+            _connectionStatus.value = _connectionStatus.value.copy(
+                message = msg(language, "وضع المعاينة التفاعلي جاهز للتجربة", "Interactive preview mode ready"),
+                dnsMessage = if (settings.dnsProvider == DnsProvider.NONE) {
+                    msg(language, "اربط NextDNS أو AdGuard من الإعدادات للتفعيل الحقيقي", "Link NextDNS or AdGuard in Settings for live DNS filtering")
+                } else {
+                    msg(language, "تم حفظ إعدادات ${settings.dnsProvider.label(language)}", "${settings.dnsProvider.label(language)} settings saved")
+                },
+            )
+        } else {
+            refreshAll()
+        }
+    }
+
     suspend fun updateDeviceProfile(mac: String, customName: String, deviceType: DeviceType) {
         val current = dao.getDeviceByMac(mac) ?: return
         dao.updateDevice(current.copy(customName = customName.trim(), deviceType = deviceType.name))
@@ -267,20 +502,73 @@ class NetworkRepository(
         startEpochMs: Long? = null,
         untilEpochMs: Long? = null,
     ): String {
-        val device = dao.getDeviceByMac(mac) ?: return "لم يتم العثور على الجهاز"
+        return setDeviceBlockedInternal(mac, status, startEpochMs, untilEpochMs).second
+    }
+
+    private suspend fun setDeviceBlockedInternal(
+        mac: String,
+        status: AccessStatus,
+        startEpochMs: Long? = null,
+        untilEpochMs: Long? = null,
+    ): Pair<Boolean, String> {
         val settings = prefsStore.getSettings()
+        val lang = settings.language
+        var device = dao.getDeviceByMac(mac)
+            ?: return false to msg(lang, "لم يتم العثور على الجهاز", "Device not found")
+        var effectiveMac = mac
         val shouldBlock = status != AccessStatus.ACTIVE
 
         if (settings.mode == AppMode.LIVE) {
+            if (settings.routerPassword.isBlank()) {
+                return false to msg(
+                    lang,
+                    "لفصل الأجهزة فعلياً، أدخل كلمة مرور الراوتر (${settings.routerHost}) من الإعدادات أولاً.",
+                    "To block devices on Wi-Fi, enter your router password (${settings.routerHost}) in Settings first.",
+                )
+            }
+            if (shouldBlock && device.ipAddress == _connectionStatus.value.gatewayIp) {
+                return false to msg(
+                    lang,
+                    "لا يمكن فصل الراوتر الرئيسي نفسه عن الشبكة.",
+                    "Cannot block the main Wi-Fi router gateway itself.",
+                )
+            }
+            // If this device was scanned via LAN without OS-level ARP MAC, resolve real MAC from router first
+            if (effectiveMac.startsWith("LAN:")) {
+                val hostsRes = routerClient.fetchConnectedDevices(
+                    host = settings.routerHost,
+                    username = settings.routerUsername,
+                    password = settings.routerPassword,
+                    lang = lang,
+                )
+                if (hostsRes is RouterResult.Error) {
+                    return false to hostsRes.messageAr
+                }
+                val matched = (hostsRes as RouterResult.Success).data.firstOrNull {
+                    it.ipAddress == device.ipAddress
+                } ?: return false to msg(
+                    lang,
+                    "لم يُبلّغ الراوتر عن عنوان MAC للجهاز (${device.ipAddress}). تأكد أنه متصل بالراوتر الآن.",
+                    "Router did not report a MAC address for (${device.ipAddress}). Ensure it is connected.",
+                )
+                dao.migrateAppUsageMac(effectiveMac, matched.mac)
+                dao.migrateSchedulesMac(effectiveMac, matched.mac)
+                dao.deleteDeviceByMac(effectiveMac)
+                device = device.copy(mac = matched.mac)
+                dao.upsertDevice(device)
+                effectiveMac = matched.mac
+            }
+
             val res = routerClient.setMacBlocked(
                 host = settings.routerHost,
                 username = settings.routerUsername,
                 password = settings.routerPassword,
-                mac = mac,
+                mac = effectiveMac,
                 deviceName = device.customName.ifBlank { device.originalName },
                 blocked = shouldBlock,
+                lang = lang,
             )
-            if (res is RouterResult.Error) return res.messageAr
+            if (res is RouterResult.Error) return false to res.messageAr
         }
 
         val updated = device.copy(
@@ -288,7 +576,6 @@ class NetworkRepository(
             isOnline = !shouldBlock,
             blockStartEpochMs = startEpochMs,
             blockUntilEpochMs = untilEpochMs,
-            // Manual restore clears the hard quota lock flag so the device can reconnect
             isQuotaLocked = if (status == AccessStatus.ACTIVE) false else device.isQuotaLocked,
             lockedReasonPeriod = if (status == AccessStatus.ACTIVE) null else device.lockedReasonPeriod,
         )
@@ -298,33 +585,33 @@ class NetworkRepository(
         val (alertType, title, message) = when (status) {
             AccessStatus.ACTIVE -> Triple(
                 AlertType.MANUAL_RESTORE,
-                "إعادة تشغيل الإنترنت — $displayName",
-                "تم فتح الاتصال يدوياً للجهاز بنجاح.",
+                msg(lang, "إعادة تشغيل الإنترنت — $displayName", "Internet Restored — $displayName"),
+                msg(lang, "تم فتح الاتصال يدوياً للجهاز بنجاح.", "Internet access restored manually for this device."),
             )
             AccessStatus.BLOCKED_PERMANENT -> Triple(
                 AlertType.BLOCK_APPLIED,
-                "فصل دائم — $displayName",
-                "تم حظر الإنترنت عن الجهاز حتى تعيد تفعيله يدوياً.",
+                msg(lang, "فصل دائم — $displayName", "Blocked Permanently — $displayName"),
+                msg(lang, "تم حظر الإنترنت عن الجهاز حتى تعيد تفعيله يدوياً.", "Device stays blocked until restored manually."),
             )
             AccessStatus.BLOCKED_TIMED -> Triple(
                 AlertType.BLOCK_APPLIED,
-                "فصل مؤقت — $displayName",
-                "تم فصل الجهاز مؤقتاً وسيتوقف الحظر عند انتهاء المؤقت.",
+                msg(lang, "فصل مؤقت — $displayName", "Timed Pause — $displayName"),
+                msg(lang, "تم فصل الجهاز مؤقتاً وسيتوقف الحظر عند انتهاء المؤقت.", "Device paused temporarily until the timer expires."),
             )
             AccessStatus.BLOCKED_PERIOD -> Triple(
                 AlertType.BLOCK_APPLIED,
-                "فصل لفترة محددة — $displayName",
-                "تم جدولة فصل الإنترنت عن الجهاز خلال الفترة المختارة.",
+                msg(lang, "فصل لفترة محددة — $displayName", "Scheduled Block — $displayName"),
+                msg(lang, "تم جدولة فصل الإنترنت عن الجهاز خلال الفترة المختارة.", "Internet blocked for the selected time window."),
             )
             else -> Triple(
                 AlertType.BLOCK_APPLIED,
-                "تحديث حالة — $displayName",
-                "الحالة الجديدة: ${status.labelAr}",
+                msg(lang, "تحديث حالة — $displayName", "Status Updated — $displayName"),
+                msg(lang, "الحالة الجديدة: ${status.label(lang)}", "New status: ${status.label(lang)}"),
             )
         }
         dao.insertAlert(
             AlertEventEntity(
-                deviceMac = mac,
+                deviceMac = effectiveMac,
                 deviceName = displayName,
                 alertType = alertType.name,
                 severity = AlertSeverity.INFO.name,
@@ -333,13 +620,21 @@ class NetworkRepository(
                 timestampEpochMs = System.currentTimeMillis(),
             )
         )
-        return title
+        return true to title
     }
 
     suspend fun toggleAppBlock(mac: String, app: TrackedApp, blocked: Boolean): String {
-        val device = dao.getDeviceByMac(mac) ?: return "لم يتم العثور على الجهاز"
         val settings = prefsStore.getSettings()
-        if (settings.mode == AppMode.LIVE && settings.dnsProvider != DnsProvider.NONE) {
+        val lang = settings.language
+        val device = dao.getDeviceByMac(mac) ?: return msg(lang, "لم يتم العثور على الجهاز", "Device not found")
+        if (settings.mode == AppMode.LIVE) {
+            if (settings.dnsProvider == DnsProvider.NONE) {
+                return msg(
+                    lang,
+                    "لحظر ${app.label(lang)} فعلياً على الشبكة، اربط NextDNS أو AdGuard Home من الإعدادات أولاً.",
+                    "To genuinely block ${app.label(lang)}, link NextDNS or AdGuard Home in Settings first.",
+                )
+            }
             val res = dnsClient.setServiceBlocked(settings, app, blocked)
             if (res is RouterResult.Error) return res.messageAr
         }
@@ -359,7 +654,12 @@ class NetworkRepository(
         dao.upsertAppUsage(updated)
 
         val displayName = device.customName.ifBlank { device.originalName }
-        val actionLabel = if (blocked) "تم حظر ${app.labelAr}" else "تم إلغاء حظر ${app.labelAr}"
+        val appLabel = app.label(lang)
+        val actionLabel = if (blocked) {
+            msg(lang, "تم حظر $appLabel", "Blocked $appLabel")
+        } else {
+            msg(lang, "تم إلغاء حظر $appLabel", "Unblocked $appLabel")
+        }
         dao.insertAlert(
             AlertEventEntity(
                 deviceMac = mac,
@@ -368,14 +668,14 @@ class NetworkRepository(
                 severity = AlertSeverity.INFO.name,
                 title = "$actionLabel — $displayName",
                 message = if (settings.mode == AppMode.LIVE && settings.dnsProvider != DnsProvider.NONE) {
-                    "تم تطبيق القاعدة عبر ${settings.dnsProvider.labelAr}."
+                    msg(lang, "تم تطبيق القاعدة عبر ${settings.dnsProvider.label(lang)}.", "Rule applied via ${settings.dnsProvider.label(lang)}.")
                 } else {
-                    "تم حفظ القاعدة محلياً (وضع المعاينة)."
+                    msg(lang, "تم حفظ القاعدة محلياً (وضع المعاينة).", "Rule saved locally (Preview Mode).")
                 },
                 timestampEpochMs = System.currentTimeMillis(),
             )
         )
-        return "$actionLabel بنجاح"
+        return msg(lang, "$actionLabel بنجاح", actionLabel)
     }
 
     suspend fun addSchedule(
@@ -385,13 +685,14 @@ class NetworkRepository(
         endMinutes: Int,
         label: String,
     ) {
+        val lang = prefsStore.getSettings().language
         dao.insertSchedule(
             AccessScheduleEntity(
                 mac = mac,
                 daysMask = daysMask,
                 startMinutes = startMinutes,
                 endMinutes = endMinutes,
-                label = label.trim().ifBlank { "فترة تشغيل" },
+                label = label.trim().ifBlank { msg(lang, "فترة تشغيل", "Access Rule") },
                 isEnabled = true,
             )
         )
@@ -421,7 +722,8 @@ class NetworkRepository(
         weeklyQuotaMb: Double?,
         monthlyQuotaMb: Double?,
     ): String {
-        val device = dao.getDeviceByMac(mac) ?: return "لم يتم العثور على الجهاز"
+        val lang = prefsStore.getSettings().language
+        val device = dao.getDeviceByMac(mac) ?: return msg(lang, "لم يتم العثور على الجهاز", "Device not found")
         val updated = device.copy(
             dailyQuotaMb = dailyQuotaMb?.takeIf { it > 0.0 },
             weeklyQuotaMb = weeklyQuotaMb?.takeIf { it > 0.0 },
@@ -443,14 +745,15 @@ class NetworkRepository(
         evaluateQuotasForDevice(finalDevice)
 
         return if (device.isQuotaLocked && !finalDevice.isQuotaLocked) {
-            "تم رفع الحصة وإعادة فتح الإنترنت للجهاز"
+            msg(lang, "تم رفع الحصة وإعادة فتح الإنترنت للجهاز", "Quota raised and device access restored")
         } else {
-            "تم تحديث حصص البيانات بنجاح"
+            msg(lang, "تم تحديث حصص البيانات بنجاح", "Data quotas updated")
         }
     }
 
     suspend fun increaseQuota(mac: String, period: QuotaPeriodType, addMb: Double): String {
-        val device = dao.getDeviceByMac(mac) ?: return "لم يتم العثور على الجهاز"
+        val lang = prefsStore.getSettings().language
+        val device = dao.getDeviceByMac(mac) ?: return msg(lang, "لم يتم العثور على الجهاز", "Device not found")
         val updated = when (period) {
             QuotaPeriodType.DAILY -> device.copy(
                 dailyQuotaMb = (device.dailyQuotaMb ?: device.dailyUsedMb) + addMb,
@@ -474,7 +777,8 @@ class NetworkRepository(
     }
 
     suspend fun resetUsage(mac: String, period: QuotaPeriodType): String {
-        val device = dao.getDeviceByMac(mac) ?: return "لم يتم العثور على الجهاز"
+        val lang = prefsStore.getSettings().language
+        val device = dao.getDeviceByMac(mac) ?: return msg(lang, "لم يتم العثور على الجهاز", "Device not found")
         val reset = when (period) {
             QuotaPeriodType.DAILY -> device.copy(
                 dailyUsedMb = 0.0,
@@ -503,7 +807,7 @@ class NetworkRepository(
                 )
             } else reset
         )
-        return "تم تصفير الاستهلاك ${period.labelAr}"
+        return msg(lang, "تم تصفير الاستهلاك ${period.labelAr}", "${period.labelEn} usage reset")
     }
 
     /**
@@ -511,9 +815,10 @@ class NetworkRepository(
      * and verify the 80% warning alert + 100% hard-lock disconnect automatically.
      */
     suspend fun simulateAdditionalUsage(mac: String, addMb: Double): String {
-        val device = dao.getDeviceByMac(mac) ?: return "لم يتم العثور على الجهاز"
+        val lang = prefsStore.getSettings().language
+        val device = dao.getDeviceByMac(mac) ?: return msg(lang, "لم يتم العثور على الجهاز", "Device not found")
         if (device.accessStatus != AccessStatus.ACTIVE.name) {
-            return "الجهاز مفصول حالياً ولا يمكن زيادة استهلاكه."
+            return msg(lang, "الجهاز مفصول حالياً ولا يمكن زيادة استهلاكه.", "Device is currently blocked and cannot record new usage.")
         }
         val updated = device.copy(
             dailyUsedMb = device.dailyUsedMb + addMb,
@@ -539,14 +844,27 @@ class NetworkRepository(
         }
         val afterQuota = evaluateQuotasForDevice(updated)
         return when {
-            afterQuota.isQuotaLocked -> "تجاوز الجهاز 100% — تم فصله تلقائياً وإرسال إشعار!"
-            afterQuota.warned80Daily && !device.warned80Daily -> "بلغ الجهاز 80% من الحصة — تم إرسال تنبيه!"
-            else -> "تمت إضافة ${Formatters.formatData(addMb)} لاستهلاك الجهاز."
+            afterQuota.isQuotaLocked -> msg(
+                lang,
+                "تجاوز الجهاز 100% — تم فصله تلقائياً وإرسال إشعار!",
+                "Device reached 100% — automatically locked and notified!",
+            )
+            afterQuota.warned80Daily && !device.warned80Daily -> msg(
+                lang,
+                "بلغ الجهاز 80% من الحصة — تم إرسال تنبيه!",
+                "Device reached 80% quota — warning alert sent!",
+            )
+            else -> msg(
+                lang,
+                "تمت إضافة ${Formatters.formatData(addMb)} لاستهلاك الجهاز.",
+                "Added ${Formatters.formatData(addMb)} to device usage.",
+            )
         }
     }
 
     suspend fun evaluateQuotasForDevice(device: DeviceEntity): DeviceEntity {
         val settings = prefsStore.getSettings()
+        val lang = settings.language
         val displayName = device.customName.ifBlank { device.originalName }
         var current = device
 
@@ -579,10 +897,15 @@ class NetworkRepository(
                         current.mac,
                         displayName,
                         blocked = true,
+                        lang = lang,
                     )
                 }
-                val title = "تم فصل $displayName (تجاوز 100%)"
-                val msg = "تجاوز الجهاز الحصة ال${period.labelAr} (${Formatters.formatData(used)} / ${Formatters.formatData(quota)}). لن يعود الإنترنت إلا بعد فتحه أو زيادة الحصة من التطبيق."
+                val title = msg(lang, "تم فصل $displayName (تجاوز 100%)", "Blocked $displayName (100% Quota)")
+                val body = msg(
+                    lang,
+                    "تجاوز الجهاز الحصة ال${period.labelAr} (${Formatters.formatData(used)} / ${Formatters.formatData(quota)}). لن يعود الإنترنت إلا بعد فتحه أو زيادة الحصة من التطبيق.",
+                    "Exceeded ${period.labelEn} quota (${Formatters.formatData(used)} / ${Formatters.formatData(quota)}). Restore access or raise quota to reconnect.",
+                )
                 dao.insertAlert(
                     AlertEventEntity(
                         deviceMac = current.mac,
@@ -590,12 +913,12 @@ class NetworkRepository(
                         alertType = AlertType.QUOTA_EXCEEDED_100.name,
                         severity = AlertSeverity.CRITICAL.name,
                         title = title,
-                        message = msg,
+                        message = body,
                         timestampEpochMs = System.currentTimeMillis(),
                     )
                 )
                 if (settings.notificationsEnabled) {
-                    notifier.sendQuotaAlert(current.mac.hashCode() + 100, title, msg, isCritical = true)
+                    notifier.sendQuotaAlert(current.mac.hashCode() + 100, title, body, isCritical = true)
                 }
                 break
             } else if (ratio >= 0.8 && ratio < 1.0) {
@@ -612,8 +935,12 @@ class NetworkRepository(
                     }
                     dao.updateDevice(current)
                     val pct = (ratio * 100).toInt()
-                    val title = "تنبيه $pct% — $displayName"
-                    val msg = "وصل الجهاز إلى $pct% من الحصة ال${period.labelAr} (${Formatters.formatData(used)} / ${Formatters.formatData(quota)}). سيتم الفصل تلقائياً عند 100%."
+                    val title = msg(lang, "تنبيه $pct% — $displayName", "$pct% Warning — $displayName")
+                    val body = msg(
+                        lang,
+                        "وصل الجهاز إلى $pct% من الحصة ال${period.labelAr} (${Formatters.formatData(used)} / ${Formatters.formatData(quota)}). سيتم الفصل تلقائياً عند 100%.",
+                        "Reached $pct% of ${period.labelEn} quota (${Formatters.formatData(used)} / ${Formatters.formatData(quota)}). Auto-locks at 100%.",
+                    )
                     dao.insertAlert(
                         AlertEventEntity(
                             deviceMac = current.mac,
@@ -621,12 +948,12 @@ class NetworkRepository(
                             alertType = AlertType.QUOTA_WARNING_80.name,
                             severity = AlertSeverity.WARNING.name,
                             title = title,
-                            message = msg,
+                            message = body,
                             timestampEpochMs = System.currentTimeMillis(),
                         )
                     )
                     if (settings.notificationsEnabled) {
-                        notifier.sendQuotaAlert(current.mac.hashCode() + 80, title, msg, isCritical = false)
+                        notifier.sendQuotaAlert(current.mac.hashCode() + 80, title, body, isCritical = false)
                     }
                 }
             }
@@ -637,6 +964,7 @@ class NetworkRepository(
     suspend fun checkExpiredTimedBlocks() {
         val now = System.currentTimeMillis()
         val settings = prefsStore.getSettings()
+        val lang = settings.language
         val devices = dao.getAllDevicesOnce()
 
         for (device in devices) {
@@ -654,6 +982,7 @@ class NetworkRepository(
                         device.mac,
                         device.customName.ifBlank { device.originalName },
                         blocked = false,
+                        lang = lang,
                     )
                 }
                 dao.updateDevice(
@@ -671,33 +1000,59 @@ class NetworkRepository(
                         deviceName = name,
                         alertType = AlertType.TIMER_EXPIRED.name,
                         severity = AlertSeverity.INFO.name,
-                        title = "انتهى وقت الفصل — $name",
-                        message = "تمت إعادة الاتصال بالجهاز تلقائياً بعد انتهاء المدة المحددة.",
+                        title = msg(lang, "انتهى وقت الفصل — $name", "Pause Ended — $name"),
+                        message = msg(lang, "تمت إعادة الاتصال بالجهاز تلقائياً بعد انتهاء المدة المحددة.", "Device reconnected automatically after timer expiration."),
                         timestampEpochMs = now,
                     )
                 )
                 if (settings.notificationsEnabled) {
-                    notifier.sendControlAlert(device.mac.hashCode() + 200, "انتهى وقت الفصل", "عاد الإنترنت للجهاز: $name")
+                    notifier.sendControlAlert(
+                        device.mac.hashCode() + 200,
+                        msg(lang, "انتهى وقت الفصل", "Pause Ended"),
+                        msg(lang, "عاد الإنترنت للجهاز: $name", "Internet restored for: $name"),
+                    )
                 }
             }
         }
     }
 
-    suspend fun pauseAllActiveDevices(): Int {
-        val devices = dao.getAllDevicesOnce()
-        var count = 0
-        devices.forEach { d ->
-            if (d.accessStatus == AccessStatus.ACTIVE.name) {
-                setDeviceBlocked(
-                    mac = d.mac,
-                    status = AccessStatus.BLOCKED_TIMED,
-                    startEpochMs = System.currentTimeMillis(),
-                    untilEpochMs = System.currentTimeMillis() + 30 * 60_000L,
-                )
-                count++
-            }
+    suspend fun pauseAllActiveDevices(): String {
+        val settings = prefsStore.getSettings()
+        val lang = settings.language
+        if (settings.mode == AppMode.LIVE && settings.routerPassword.isBlank()) {
+            return msg(
+                lang,
+                "لفصل الأجهزة فعلياً، أدخل كلمة مرور الراوتر (${settings.routerHost}) من الإعدادات أولاً.",
+                "To pause devices on Wi-Fi, enter your router password (${settings.routerHost}) in Settings first.",
+            )
         }
-        return count
+        val status = _connectionStatus.value
+        val devices = dao.getAllDevicesOnce().filter { d ->
+            d.accessStatus == AccessStatus.ACTIVE.name &&
+                d.isOnline &&
+                d.ipAddress != status.gatewayIp &&
+                d.ipAddress != status.localIp
+        }
+        if (devices.isEmpty()) {
+            return msg(lang, "لا توجد أجهزة أخرى متصلة حالياً", "No other active devices right now")
+        }
+        var count = 0
+        var lastError: String? = null
+        val now = System.currentTimeMillis()
+        devices.forEach { d ->
+            val (ok, resMsg) = setDeviceBlockedInternal(
+                mac = d.mac,
+                status = AccessStatus.BLOCKED_TIMED,
+                startEpochMs = now,
+                untilEpochMs = now + 30 * 60_000L,
+            )
+            if (ok) count++ else lastError = resMsg
+        }
+        return if (count > 0) {
+            msg(lang, "تم فصل $count أجهزة مؤقتاً لمدة 30 دقيقة", "Paused $count devices for 30 minutes")
+        } else {
+            lastError ?: msg(lang, "تعذر فصل الأجهزة على الراوتر", "Failed to pause devices on router")
+        }
     }
 
     suspend fun markAllAlertsRead() {

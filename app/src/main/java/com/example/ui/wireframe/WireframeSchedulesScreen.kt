@@ -22,9 +22,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -47,8 +47,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.model.AppLanguage
 import com.example.data.model.Formatters
 import com.example.data.model.ScheduleRule
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
 import java.text.DateFormatSymbols
 import java.util.Calendar
@@ -79,6 +81,9 @@ fun WireframeSchedulesScreen(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     val todayCal = remember { Calendar.getInstance() }
     var displayYear by remember { mutableIntStateOf(todayCal.get(Calendar.YEAR)) }
     var displayMonth by remember { mutableIntStateOf(todayCal.get(Calendar.MONTH)) }
@@ -98,8 +103,9 @@ fun WireframeSchedulesScreen(
             .fold(0) { acc, pair -> acc or pair.second.daysMask }
     }
 
-    val monthTitle = remember(displayYear, displayMonth) {
-        val monthName = DateFormatSymbols(Locale.US).months[displayMonth]
+    val monthTitle = remember(displayYear, displayMonth, lang) {
+        val locale = if (isAr) Locale("ar") else Locale.US
+        val monthName = DateFormatSymbols(locale).months[displayMonth]
         "$monthName $displayYear"
     }
 
@@ -116,9 +122,17 @@ fun WireframeSchedulesScreen(
         allSchedules.filter { (it.second.daysMask and (1 shl selectedDayBit)) != 0 }
     }
 
+    val weekdayHeaders = remember(lang) {
+        if (isAr) {
+            listOf("إث", "ثل", "أر", "خم", "جم", "سب", "أح")
+        } else {
+            listOf("M", "T", "W", "T", "F", "S", "S")
+        }
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         WfTopHeader(
-            title = "Schedules",
+            title = strings.navSchedules,
             unreadAlertsCount = uiState.unreadAlertsCount,
             onToggleTheme = onToggleTheme,
             onStatusClick = onStatusClick,
@@ -141,8 +155,8 @@ fun WireframeSchedulesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         WfGhostIconButton(
-                            icon = Icons.Outlined.ChevronLeft,
-                            contentDescription = "Previous month",
+                            icon = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                            contentDescription = if (isAr) "الشهر السابق" else "Previous month",
                             onClick = {
                                 if (displayMonth == 0) {
                                     displayMonth = 11
@@ -159,8 +173,8 @@ fun WireframeSchedulesScreen(
                             color = wf.foreground,
                         )
                         WfGhostIconButton(
-                            icon = Icons.Outlined.ChevronRight,
-                            contentDescription = "Next month",
+                            icon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                            contentDescription = if (isAr) "الشهر التالي" else "Next month",
                             onClick = {
                                 if (displayMonth == 11) {
                                     displayMonth = 0
@@ -174,7 +188,7 @@ fun WireframeSchedulesScreen(
                     }
 
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        listOf("M", "T", "W", "T", "F", "S", "S").forEach { d ->
+                        weekdayHeaders.forEach { d ->
                             Box(
                                 modifier = Modifier.weight(1f).height(24.dp),
                                 contentAlignment = Alignment.Center,
@@ -259,7 +273,7 @@ fun WireframeSchedulesScreen(
             if (selectedDaySchedules.isNotEmpty()) {
                 item(key = "active_schedules_head") {
                     Text(
-                        text = "Active Rules",
+                        text = strings.wfActiveRulesTitle,
                         style = WfH4,
                         color = wf.foreground,
                         modifier = Modifier.padding(top = 4.dp),
@@ -270,19 +284,19 @@ fun WireframeSchedulesScreen(
                         icon = Icons.Outlined.CalendarMonth,
                         title = rule.label.ifBlank { deviceName },
                         subtitle = deviceName,
-                        meta = "${Formatters.formatClockMinutes(rule.startMinutes)} - ${Formatters.formatClockMinutes(rule.endMinutes)}",
+                        meta = "${Formatters.formatClockMinutes(rule.startMinutes, lang)} - ${Formatters.formatClockMinutes(rule.endMinutes, lang)}",
                         alignTop = false,
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 WfGhostIconButton(
                                     icon = Icons.Outlined.DeleteOutline,
-                                    contentDescription = "Delete schedule",
+                                    contentDescription = strings.delete,
                                     onClick = { onDeleteSchedule(rule.id) },
                                 )
                                 WfSwitch(
                                     checked = rule.isEnabled,
                                     onCheckedChange = { onToggleSchedule(rule, it) },
-                                    contentDescription = "Toggle schedule",
+                                    contentDescription = if (isAr) "تفعيل أو تعطيل القاعدة" else "Toggle schedule",
                                 )
                             }
                         },
@@ -296,7 +310,7 @@ fun WireframeSchedulesScreen(
             HorizontalDivider(thickness = 1.dp, color = wf.border)
             Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 WfDefaultButton(
-                    text = "Apply Schedule",
+                    text = strings.wfDialogApplySchedule,
                     onClick = { showApplyDialog = true },
                     tag = "wf_apply_schedule_button",
                 )

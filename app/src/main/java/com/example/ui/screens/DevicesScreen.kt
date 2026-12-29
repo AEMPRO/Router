@@ -28,10 +28,12 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SignalWifi4Bar
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -54,9 +56,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AccessStatus
+import com.example.data.model.AppLanguage
+import com.example.data.model.AppMode
 import com.example.data.model.DeviceUiModel
 import com.example.data.model.Formatters
 import com.example.data.model.UsagePeriod
+import com.example.ui.components.AlertBanner
 import com.example.ui.components.BlockOptionsBottomSheet
 import com.example.ui.components.CountdownTimerText
 import com.example.ui.components.DeviceTypeBadge
@@ -68,8 +73,6 @@ import com.example.ui.components.StatusPill
 import com.example.ui.components.deviceStatusColor
 import com.example.ui.components.deviceStatusContainer
 import com.example.ui.components.deviceStatusIcon
-import com.example.ui.theme.MonoCodeSmall
-import com.example.ui.theme.MonoMetricMedium
 import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.DeviceFilter
 import com.example.ui.viewmodel.NetShieldUiState
@@ -87,10 +90,15 @@ fun DevicesScreen(
     onBlockTimed: (String, Int) -> Unit,
     onBlockPeriod: (String, Long, Long) -> Unit,
     onRestoreDevice: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onOpenSettings: () -> Unit,
     onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var sheetTarget by remember { mutableStateOf<DeviceUiModel?>(null) }
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
 
     Column(modifier = modifier.fillMaxSize()) {
         Column(
@@ -106,26 +114,50 @@ fun DevicesScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "الأجهزة المتصلة",
+                        text = strings.devicesTitle,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "${uiState.onlineCount} متصل الآن من أصل ${uiState.devices.size} جهاز",
+                        text = if (isAr) {
+                            "${uiState.onlineCount} متصل الآن من أصل ${uiState.devices.size} جهاز"
+                        } else {
+                            "${uiState.onlineCount} online of ${uiState.devices.size} ${strings.devicesConnectedSubtitle}"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 val isDark = NetShieldThemeExt.tokens.isDark
-                IconButton(
-                    onClick = onToggleTheme,
-                    modifier = Modifier.testTag("devices_theme_toggle"),
-                ) {
-                    Icon(
-                        imageVector = if (isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = if (isDark) "الوضع النهاري" else "الوضع الليلي",
-                        tint = MaterialTheme.colorScheme.secondary,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onRefresh,
+                        modifier = Modifier.testTag("devices_refresh_button"),
+                    ) {
+                        if (uiState.isRefreshing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = strings.refresh,
+                                tint = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = onToggleTheme,
+                        modifier = Modifier.testTag("devices_theme_toggle"),
+                    ) {
+                        Icon(
+                            imageVector = if (isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = strings.toggleThemeCd,
+                            tint = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
                 }
             }
 
@@ -135,12 +167,12 @@ fun DevicesScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("devices_search_input"),
-                placeholder = { Text("ابحث بالاسم أو النوع أو IP أو MAC...") },
+                placeholder = { Text(strings.devicesSearchPlaceholder) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.searchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchChange("") }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "مسح البحث")
+                            Icon(Icons.Rounded.Close, contentDescription = strings.close)
                         }
                     }
                 },
@@ -172,7 +204,7 @@ fun DevicesScreen(
                         onClick = { onSelectFilter(filter) },
                         label = {
                             Text(
-                                text = filter.labelAr,
+                                text = filter.label(lang),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             )
@@ -199,11 +231,53 @@ fun DevicesScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (uiState.settings.mode == AppMode.LIVE && !uiState.isRefreshing) {
+                if (!uiState.connectionStatus.isWifiConnected) {
+                    item(key = "devices_wifi_offline") {
+                        AlertBanner(
+                            title = if (isAr) "غير متصل بشبكة Wi-Fi" else "Not connected to Wi-Fi",
+                            subtitle = uiState.connectionStatus.message,
+                            isCritical = true,
+                            actionLabel = if (isAr) "إعادة الفحص" else "Rescan",
+                            onAction = onRefresh,
+                        )
+                    }
+                } else if (uiState.connectionStatus.requiresRouterPassword) {
+                    item(key = "devices_router_auth") {
+                        AlertBanner(
+                            title = if (isAr) {
+                                "الراوتر: ${uiState.connectionStatus.gatewayIp}"
+                            } else {
+                                "Router: ${uiState.connectionStatus.gatewayIp}"
+                            },
+                            subtitle = if (isAr) {
+                                "أدخل كلمة مرور الراوتر من الإعدادات لتتمكن من فصل وحظر الأجهزة فعلياً."
+                            } else {
+                                "Enter router password in Settings to actively block or pause devices."
+                            },
+                            isCritical = false,
+                            actionLabel = strings.navSettings,
+                            onAction = onOpenSettings,
+                        )
+                    }
+                }
+            }
+
             if (uiState.filteredDevices.isEmpty()) {
                 item {
                     EmptyStateView(
-                        title = "لا توجد أجهزة مطابقة",
-                        subtitle = "جرّب تغيير كلمة البحث أو التصفية لعرض جميع أجهزة الشبكة.",
+                        title = when {
+                            uiState.isRefreshing -> if (isAr) "جاري فحص شبكة الواي فاي..." else "Scanning Wi-Fi network..."
+                            uiState.devices.isEmpty() && !uiState.connectionStatus.isWifiConnected ->
+                                if (isAr) "لا يوجد اتصال Wi-Fi" else "No Wi-Fi Connection"
+                            else -> strings.devicesNoMatch
+                        },
+                        subtitle = when {
+                            uiState.isRefreshing -> if (isAr) "يتم البحث عن الأجهزة المتصلة بالراوتر الآن" else "Discovering active hosts on your local subnet"
+                            uiState.devices.isEmpty() && !uiState.connectionStatus.isWifiConnected ->
+                                if (isAr) "اتصل بشبكة الواي فاي ثم اضغط زر التحديث بالأعلى." else "Connect to Wi-Fi and tap refresh above."
+                            else -> strings.devicesTryClearSearch
+                        },
                     )
                 }
             } else {
@@ -257,6 +331,9 @@ private fun DeviceFullCard(
 ) {
     val statusColors = NetShieldThemeExt.status
     val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     val accent = deviceStatusColor(device)
     val container = deviceStatusContainer(device)
     val quota = device.quotaMb(period)
@@ -287,7 +364,7 @@ private fun DeviceFullCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${device.deviceType.labelAr} • ${device.ipAddress}",
+                    text = "${device.deviceType.label(lang)} • ${device.ipAddress}",
                     style = tokens.codeSmallStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -299,14 +376,14 @@ private fun DeviceFullCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     StatusPill(
-                        text = device.accessStatus.labelAr,
+                        text = device.accessStatus.label(lang),
                         color = accent,
                         containerColor = container,
                         icon = deviceStatusIcon(device.accessStatus),
                     )
                     if (device.blockedAppsCount > 0) {
                         StatusPill(
-                            text = "${device.blockedAppsCount} محظور",
+                            text = "${device.blockedAppsCount} ${strings.detailBlockedBadge}",
                             color = statusColors.cyan,
                             containerColor = statusColors.cyanContainer,
                             icon = Icons.Rounded.Apps,
@@ -344,12 +421,12 @@ private fun DeviceFullCard(
                 ) {
                     Icon(
                         imageVector = if (device.isBlocked) Icons.Rounded.PlayArrow else Icons.Rounded.Block,
-                        contentDescription = if (device.isBlocked) "إعادة تشغيل الإنترنت" else "فصل الإنترنت",
+                        contentDescription = if (device.isBlocked) strings.devicesRestoreNet else strings.blockNow,
                         tint = if (device.isBlocked) statusColors.safe else statusColors.danger,
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = if (device.isBlocked) "فتح" else "فصل",
+                        text = if (device.isBlocked) strings.restore else strings.blockNow,
                         style = MaterialTheme.typography.labelMedium,
                         color = if (device.isBlocked) statusColors.safe else statusColors.danger,
                         fontWeight = FontWeight.Bold,
@@ -389,7 +466,7 @@ private fun DeviceFullCard(
                         modifier = Modifier.size(14.dp),
                     )
                     Text(
-                        text = "${device.band.labelAr} (${device.signalPercent}%)",
+                        text = "${device.band.label(lang)} (${device.signalPercent}%)",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -403,7 +480,7 @@ private fun DeviceFullCard(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = "مجدول",
+                            text = if (isAr) "مجدول" else "Scheduled",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -412,7 +489,7 @@ private fun DeviceFullCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = Formatters.formatDurationMinutes(device.durationMin(period)),
+                    text = Formatters.formatDurationMinutes(device.durationMin(period), lang),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

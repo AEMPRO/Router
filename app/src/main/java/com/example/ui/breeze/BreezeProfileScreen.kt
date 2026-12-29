@@ -38,11 +38,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AlertType
+import com.example.data.model.AppLanguage
 import com.example.data.model.DeviceType
 import com.example.data.model.Formatters
 import com.example.data.model.TrackedApp
 import com.example.data.model.UsagePeriod
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
+import java.util.Locale
 
 @Composable
 fun BreezeProfileScreen(
@@ -55,13 +58,16 @@ fun BreezeProfileScreen(
     onOpenSchedules: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     var selectedIdx by remember { mutableIntStateOf(0) }
     var showEditDialog by remember { mutableStateOf(false) }
     var showQuotaDialog by remember { mutableStateOf(false) }
 
     val device = uiState.devices.getOrNull(selectedIdx) ?: uiState.devices.firstOrNull()
     val blockedAppsCount = device?.blockedAppsCount ?: 0
-    val dailyQuotaText = device?.dailyQuotaMb?.let { Formatters.formatData(it) } ?: "Unlimited"
+    val dailyQuotaText = device?.dailyQuotaMb?.let { Formatters.formatData(it) } ?: strings.unlimited
     val dailyUsed = device?.usedMb(UsagePeriod.DAILY) ?: 0.0
     val dailyQuota = device?.dailyQuotaMb ?: (10.0 * 1024.0)
 
@@ -118,14 +124,14 @@ fun BreezeProfileScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = device?.displayName ?: "Kids Tablet Profile",
+                                text = device?.displayName ?: if (isAr) "ملف الجهاز" else "Device Profile",
                                 style = BreezeTitleLg,
                                 color = palette.ink,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "Managed under ZXHN H188A V1.0",
+                                text = if (isAr) "مُدار عبر ZXHN H188A V1.0" else "Managed under ZXHN H188A V1.0",
                                 style = BreezeLabelMd,
                                 color = palette.ink2,
                             )
@@ -133,7 +139,7 @@ fun BreezeProfileScreen(
                     }
                     if (device != null) {
                         BreezePillButton(
-                            text = "Edit Profile",
+                            text = strings.bzDetailEditProfile,
                             onClick = { showEditDialog = true },
                             palette = palette,
                             variant = BreezeButtonVariant.PRIMARY,
@@ -169,20 +175,20 @@ fun BreezeProfileScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                         Text(blockedAppsCount.toString(), style = BreezeTitleLg, color = palette.ink)
-                        Text("Blocked", style = BreezeLabelSm, color = palette.ink2)
+                        Text(strings.wfDetailAppBlocked, style = BreezeLabelSm, color = palette.ink2)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                         Text(dailyQuotaText, style = BreezeTitleLg, color = palette.ink)
-                        Text("Quota", style = BreezeLabelSm, color = palette.ink2)
+                        Text(strings.bzQuotaLabel, style = BreezeLabelSm, color = palette.ink2)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                         val active = device?.isBlocked != true
                         Text(
-                            text = if (active) "Active" else "Restricted",
+                            text = if (active) strings.bzActiveLabel else if (isAr) "مقيّد" else "Restricted",
                             style = BreezeTitleLg,
                             color = if (active) palette.onTertiarySoft else palette.danger,
                         )
-                        Text("Status", style = BreezeLabelSm, color = palette.ink2)
+                        Text(strings.wfDetailStatusCap, style = BreezeLabelSm, color = palette.ink2)
                     }
                 }
             }
@@ -196,11 +202,11 @@ fun BreezeProfileScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BreezeStatTile(
-                        label = "Daily Consumption",
+                        label = if (isAr) "الاستهلاك اليومي" else "Daily Consumption",
                         value = Formatters.formatData(dailyUsed),
                         delta = "+12%",
                         deltaColor = palette.primaryText,
-                        captionLeft = "vs yesterday",
+                        captionLeft = if (isAr) "مقارنة بالأمس" else "vs yesterday",
                         captionRight = dailyQuotaText,
                         progress = (dailyUsed / dailyQuota).toFloat().coerceIn(0.08f, 1f),
                         barColor = palette.primary,
@@ -210,12 +216,12 @@ fun BreezeProfileScreen(
                         modifier = Modifier.weight(1f),
                     )
                     BreezeStatTile(
-                        label = "YouTube Usage",
-                        value = String.format("%.1f hrs", (ytItem?.dailyDurationMin ?: 126) / 60.0),
+                        label = if (isAr) "استخدام يوتيوب" else "YouTube Usage",
+                        value = String.format(Locale.US, if (isAr) "%.1f س" else "%.1f hrs", (ytItem?.dailyDurationMin ?: 126) / 60.0),
                         delta = "+5%",
                         deltaColor = palette.primaryText,
-                        captionLeft = "vs yesterday",
-                        captionRight = "of 3 hrs",
+                        captionLeft = if (isAr) "مقارنة بالأمس" else "vs yesterday",
+                        captionRight = if (isAr) "من 3 س" else "of 3 hrs",
                         progress = ((ytItem?.dailyDurationMin ?: 126) / 180f).coerceIn(0.1f, 1f),
                         barColor = palette.secondary,
                         sparkPoints = listOf(0.30f, 0.45f, 0.55f, 0.78f),
@@ -229,12 +235,12 @@ fun BreezeProfileScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BreezeStatTile(
-                        label = "TikTok Usage",
-                        value = String.format("%.1f hrs", (ttItem?.dailyDurationMin ?: 90) / 60.0),
+                        label = if (isAr) "استخدام تيك توك" else "TikTok Usage",
+                        value = String.format(Locale.US, if (isAr) "%.1f س" else "%.1f hrs", (ttItem?.dailyDurationMin ?: 90) / 60.0),
                         delta = "-8%",
                         deltaColor = palette.onTertiarySoft,
-                        captionLeft = "vs yesterday",
-                        captionRight = "of 2 hrs",
+                        captionLeft = if (isAr) "مقارنة بالأمس" else "vs yesterday",
+                        captionRight = if (isAr) "من 2 س" else "of 2 hrs",
                         progress = ((ttItem?.dailyDurationMin ?: 90) / 120f).coerceIn(0.1f, 1f),
                         barColor = palette.tertiary,
                         sparkPoints = listOf(0.80f, 0.62f, 0.40f, 0.25f),
@@ -243,12 +249,12 @@ fun BreezeProfileScreen(
                         modifier = Modifier.weight(1f),
                     )
                     BreezeStatTile(
-                        label = "Instagram Usage",
-                        value = String.format("%.1f hrs", (igItem?.dailyDurationMin ?: 36) / 60.0),
+                        label = if (isAr) "استخدام إنستجرام" else "Instagram Usage",
+                        value = String.format(Locale.US, if (isAr) "%.1f س" else "%.1f hrs", (igItem?.dailyDurationMin ?: 36) / 60.0),
                         delta = "+2%",
                         deltaColor = palette.warning,
-                        captionLeft = "vs yesterday",
-                        captionRight = "of 1 hr",
+                        captionLeft = if (isAr) "مقارنة بالأمس" else "vs yesterday",
+                        captionRight = if (isAr) "من 1 س" else "of 1 hr",
                         progress = ((igItem?.dailyDurationMin ?: 36) / 60f).coerceIn(0.1f, 1f),
                         barColor = palette.warning,
                         sparkPoints = listOf(0.40f, 0.48f, 0.48f, 0.62f),
@@ -272,7 +278,7 @@ fun BreezeProfileScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("Blocked Applications", style = BreezeTitleLg, color = palette.ink)
+                        Text(strings.bzDetailBlockAppsTitle, style = BreezeTitleLg, color = palette.ink)
                         BreezeCountBadge(count = featuredApps.count { it.isBlocked }, palette = palette)
                     }
                     Row(
@@ -284,7 +290,7 @@ fun BreezeProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(Icons.Outlined.Shield, contentDescription = null, tint = palette.primaryText, modifier = Modifier.size(16.dp))
-                        Text("Edit Rules", style = BreezeLabelMd, color = palette.primaryText)
+                        Text(strings.bzDetailEditQuotas, style = BreezeLabelMd, color = palette.primaryText)
                     }
                 }
 
@@ -331,15 +337,15 @@ fun BreezeProfileScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
-                                            Text(appNameEn(appItem.app), style = BreezeTitleMd, color = palette.ink)
+                                            Text(appItem.app.label(lang), style = BreezeTitleMd, color = palette.ink)
                                             BreezeStatusPill(
-                                                text = if (appItem.isBlocked) "Blocked" else "Allowed",
+                                                text = if (appItem.isBlocked) strings.wfDetailAppBlocked else strings.wfDetailAppAllowed,
                                                 containerColor = if (appItem.isBlocked) palette.danger else palette.success,
                                                 contentColor = if (appItem.isBlocked) palette.onDanger else palette.onSuccess,
                                             )
                                         }
                                         Text(
-                                            text = "${Formatters.formatData(appItem.dailyUsedMb)} today · ZXHN H188A V1.0",
+                                            text = "${Formatters.formatData(appItem.dailyUsedMb)} ${strings.wfTodayLabel} · ZXHN H188A V1.0",
                                             style = BreezeLabelSm,
                                             color = palette.ink2,
                                             maxLines = 1,
@@ -377,11 +383,11 @@ fun BreezeProfileScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("Recent App Blocks", style = BreezeTitleLg, color = palette.ink)
+                        Text(strings.wfUsageAlertsCap, style = BreezeTitleLg, color = palette.ink)
                         BreezeCountBadge(count = recentBlockAlerts.size, palette = palette)
                     }
                     Text(
-                        text = "View Log",
+                        text = strings.bzUsageViewAll,
                         style = BreezeLabelMd,
                         color = palette.primaryText,
                         modifier = Modifier
@@ -399,7 +405,7 @@ fun BreezeProfileScreen(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         if (recentBlockAlerts.isEmpty()) {
                             Text(
-                                text = "No recent enforcement events.",
+                                text = strings.analyticsNoAlerts,
                                 style = BreezeBodyMd,
                                 color = palette.ink2,
                                 modifier = Modifier.padding(16.dp),
@@ -430,13 +436,13 @@ fun BreezeProfileScreen(
                                                 modifier = Modifier.weight(1f, fill = false),
                                             )
                                             BreezeStatusPill(
-                                                text = "Enforced",
+                                                text = if (isAr) "مُطبّق" else "Enforced",
                                                 containerColor = palette.success,
                                                 contentColor = palette.onSuccess,
                                             )
                                         }
                                         Text(
-                                            text = "${alert.message} · ${Formatters.formatRelativeTime(alert.timestampEpochMs)}",
+                                            text = "${alert.message} · ${Formatters.formatRelativeTime(alert.timestampEpochMs, lang = lang)}",
                                             style = BreezeLabelSm,
                                             color = palette.ink2,
                                             maxLines = 2,
@@ -457,7 +463,7 @@ fun BreezeProfileScreen(
         // 5. Profile Rules Property List
         item(key = "profile_rules") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Profile Rules", style = BreezeTitleLg, color = palette.ink)
+                Text(if (isAr) "قواعد الملف" else "Profile Rules", style = BreezeTitleLg, color = palette.ink)
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = palette.surface,
@@ -472,8 +478,8 @@ fun BreezeProfileScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Daily Data Quota", style = BreezeBodyMd, color = palette.ink2)
-                            Text("$dailyQuotaText per day", style = BreezeLabelLg, color = palette.ink)
+                            Text(strings.detailDailyLimitGb, style = BreezeBodyMd, color = palette.ink2)
+                            Text(dailyQuotaText, style = BreezeLabelLg, color = palette.ink)
                         }
                         HorizontalDivider(thickness = 1.dp, color = palette.line)
                         Row(
@@ -484,9 +490,10 @@ fun BreezeProfileScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Access Schedule", style = BreezeBodyMd, color = palette.ink2)
+                            Text(strings.bzDetailSchedulesTitle, style = BreezeBodyMd, color = palette.ink2)
+                            val count = device?.schedules?.count { it.isEnabled } ?: 0
                             Text(
-                                text = "${device?.schedules?.count { it.isEnabled } ?: 0} active windows",
+                                text = if (isAr) "$count قواعد نشطة" else "$count active windows",
                                 style = BreezeLabelLg,
                                 color = palette.ink,
                             )
@@ -499,8 +506,8 @@ fun BreezeProfileScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Exceeded Quota Action", style = BreezeBodyMd, color = palette.ink2)
-                            Text("Block Internet Access", style = BreezeLabelLg, color = palette.danger)
+                            Text(if (isAr) "عند تجاوز الحصة" else "Exceeded Quota Action", style = BreezeBodyMd, color = palette.ink2)
+                            Text(if (isAr) "فصل الإنترنت" else "Block Internet Access", style = BreezeLabelLg, color = palette.danger)
                         }
                     }
                 }

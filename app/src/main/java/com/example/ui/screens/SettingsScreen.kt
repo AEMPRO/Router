@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SettingsBrightness
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
@@ -60,14 +61,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.model.AppDesignStyle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.AppThemeMode
 import com.example.data.model.ConnectionSettings
@@ -91,7 +91,6 @@ import com.example.ui.theme.WfDarkPrimary
 import com.example.ui.theme.WfLightBackground
 import com.example.ui.theme.WfLightBorder
 import com.example.ui.theme.WfLightPrimary
-import com.example.ui.theme.breezeAccentColors
 import com.example.ui.viewmodel.TestFeedback
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -100,15 +99,20 @@ fun SettingsScreen(
     settings: ConnectionSettings,
     feedback: TestFeedback,
     onSaveSettings: (ConnectionSettings) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectDesignStyle: (AppDesignStyle) -> Unit,
     onSelectThemeMode: (AppThemeMode) -> Unit,
     onToggleTheme: () -> Unit,
     onTestRouter: (ConnectionSettings) -> Unit,
     onTestDns: (ConnectionSettings) -> Unit,
+    onDetectGateway: () -> String? = { null },
     modifier: Modifier = Modifier,
 ) {
     val statusColors = NetShieldThemeExt.status
     val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
 
     var draftMode by remember(settings.mode) { mutableStateOf(settings.mode) }
     var routerHost by remember(settings.routerHost) { mutableStateOf(settings.routerHost) }
@@ -149,6 +153,7 @@ fun SettingsScreen(
         designStyle = settings.designStyle,
         themeMode = settings.themeMode,
         breezeAccent = settings.breezeAccent,
+        language = settings.language,
     )
 
     LazyColumn(
@@ -164,12 +169,12 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "الإعدادات والربط",
+                        text = strings.settingsTitle,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "ربط راوتر ZTE ZXHN H188A وخدمة DNS لحظر التطبيقات",
+                        text = strings.settingsSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -180,11 +185,19 @@ fun SettingsScreen(
                 ) {
                     Icon(
                         imageVector = if (tokens.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = if (tokens.isDark) "الوضع النهاري" else "الوضع الليلي",
+                        contentDescription = strings.toggleThemeCd,
                         tint = MaterialTheme.colorScheme.secondary,
                     )
                 }
             }
+        }
+
+        // Language & Layout Direction Switcher
+        item {
+            LanguagePickerCard(
+                selectedLanguage = settings.language,
+                onSelectLanguage = onSelectLanguage,
+            )
         }
 
         // Design & Theme Style Switcher (instant apply & persisted)
@@ -202,7 +215,7 @@ fun SettingsScreen(
         item {
             GlowCard {
                 Text(
-                    text = "وضع تشغيل التطبيق",
+                    text = strings.settingsOperationMode,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -229,7 +242,7 @@ fun SettingsScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = mode.labelAr,
+                                text = mode.label(lang),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -242,9 +255,9 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = if (draftMode == AppMode.PREVIEW) {
-                        "يعرض أجهزة منزلية تجريبية لتجربة الحصص والفصل والجدولة وحظر التطبيقات بدون اتصال بالراوتر."
+                        strings.settingsModePreviewDesc
                     } else {
-                        "يتصل مباشرة براوتر ZTE ZXHN H188A على شبكتك المحلية وبمزود DNS المحدّد أدناه."
+                        strings.settingsModeLiveDesc
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -261,7 +274,7 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Rounded.Router, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                     Text(
-                        text = "إعدادات راوتر ZTE ZXHN H188A",
+                        text = strings.settingsRouterTitle,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -270,16 +283,38 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = routerHost,
                     onValueChange = { routerHost = it },
-                    label = { Text("عنوان الراوتر (IP)") },
+                    label = { Text(strings.settingsRouterIpLabel) },
                     placeholder = { Text("192.168.1.1") },
                     singleLine = true,
+                    trailingIcon = {
+                        Surface(
+                            modifier = Modifier
+                                .padding(end = 6.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    onDetectGateway()?.let { detected ->
+                                        routerHost = detected
+                                    }
+                                },
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(
+                                text = if (isAr) "تلقائي" else "Auto",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth().testTag("settings_router_host"),
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 OutlinedTextField(
                     value = routerUser,
                     onValueChange = { routerUser = it },
-                    label = { Text("اسم المستخدم") },
+                    label = { Text(strings.settingsUsernameLabel) },
                     placeholder = { Text("admin") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("settings_router_user"),
@@ -288,14 +323,18 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = routerPassword,
                     onValueChange = { routerPassword = it },
-                    label = { Text("كلمة مرور الراوتر") },
+                    label = { Text(strings.settingsPasswordLabel) },
                     singleLine = true,
                     visualTransformation = if (showRouterPass) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         IconButton(onClick = { showRouterPass = !showRouterPass }) {
                             Icon(
                                 imageVector = if (showRouterPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = if (showRouterPass) "إخفاء" else "إظهار",
+                                contentDescription = if (showRouterPass) {
+                                    if (isAr) "إخفاء" else "Hide"
+                                } else {
+                                    if (isAr) "إظهار" else "Show"
+                                },
                             )
                         }
                     },
@@ -312,7 +351,7 @@ fun SettingsScreen(
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(8.dp))
                     }
-                    Text("اختبار الاتصال بالراوتر")
+                    Text(if (feedback.isTestingRouter) strings.settingsTesting else strings.settingsTestRouterConn)
                 }
                 feedback.routerResult?.let { msg ->
                     Spacer(modifier = Modifier.height(10.dp))
@@ -330,14 +369,14 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Rounded.Dns, contentDescription = null, tint = statusColors.cyan)
                     Text(
-                        text = "خدمة DNS لحظر التطبيقات وتحليلها",
+                        text = strings.settingsDnsTitle,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "بما أن راوتر H188A لا يعرض استهلاك كل تطبيق وحده، يمكنك ربط NextDNS أو AdGuard Home.",
+                    text = strings.settingsDnsDesc,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -352,7 +391,7 @@ fun SettingsScreen(
                         FilterChip(
                             selected = selected,
                             onClick = { dnsProvider = provider },
-                            label = { Text(provider.labelAr, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false) },
+                            label = { Text(provider.label(lang), style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false) },
                             modifier = Modifier.testTag("dns_provider_${provider.name.lowercase()}"),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -368,8 +407,8 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = nextDnsProfile,
                             onValueChange = { nextDnsProfile = it },
-                            label = { Text("معرّف الملف (Profile ID)") },
-                            placeholder = { Text("مثال: a1b2c3") },
+                            label = { Text(strings.settingsNextDnsProfileId) },
+                            placeholder = { Text("a1b2c3") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -377,14 +416,18 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = nextDnsApiKey,
                             onValueChange = { nextDnsApiKey = it },
-                            label = { Text("مفتاح NextDNS API Key") },
+                            label = { Text(strings.settingsNextDnsApiKey) },
                             singleLine = true,
                             visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { showApiKey = !showApiKey }) {
                                     Icon(
                                         imageVector = if (showApiKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                        contentDescription = if (showApiKey) "إخفاء" else "إظهار",
+                                        contentDescription = if (showApiKey) {
+                                            if (isAr) "إخفاء" else "Hide"
+                                        } else {
+                                            if (isAr) "إظهار" else "Show"
+                                        },
                                     )
                                 }
                             },
@@ -396,7 +439,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = adGuardHost,
                             onValueChange = { adGuardHost = it },
-                            label = { Text("عنوان خادم AdGuard Home") },
+                            label = { Text(strings.settingsAdGuardHost) },
                             placeholder = { Text("http://192.168.1.10:3000") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -405,7 +448,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = adGuardUser,
                             onValueChange = { adGuardUser = it },
-                            label = { Text("اسم المستخدم") },
+                            label = { Text(strings.settingsUsernameLabel) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -413,14 +456,18 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = adGuardPass,
                             onValueChange = { adGuardPass = it },
-                            label = { Text("كلمة المرور") },
+                            label = { Text(strings.settingsPasswordLabel) },
                             singleLine = true,
                             visualTransformation = if (showAdGuardPass) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { showAdGuardPass = !showAdGuardPass }) {
                                     Icon(
                                         imageVector = if (showAdGuardPass) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                        contentDescription = if (showAdGuardPass) "إخفاء" else "إظهار",
+                                        contentDescription = if (showAdGuardPass) {
+                                            if (isAr) "إخفاء" else "Hide"
+                                        } else {
+                                            if (isAr) "إظهار" else "Show"
+                                        },
                                     )
                                 }
                             },
@@ -442,7 +489,7 @@ fun SettingsScreen(
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
                         }
-                        Text("اختبار الاتصال بخدمة DNS")
+                        Text(if (feedback.isTestingDns) strings.settingsTesting else strings.settingsTestDnsConn)
                     }
                 }
                 feedback.dnsResult?.let { msg ->
@@ -468,12 +515,12 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = statusColors.warning)
                         Column {
                             Text(
-                                text = "إشعارات الحصص (80% / 100%)",
+                                text = strings.settingsNotificationsTitle,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "إرسال تنبيه فوري عند اقتراب النفاد أو الفصل التلقائي.",
+                                text = strings.settingsNotificationsDesc,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -507,7 +554,11 @@ fun SettingsScreen(
                 ) {
                     Icon(Icons.Rounded.Security, contentDescription = null, tint = statusColors.safe)
                     Text(
-                        text = "يتم حفظ كلمات مرور الراوتر ومفاتيح API مشفّرة محلياً داخل هاتفك فقط باستخدام Android Keystore (AES-256-GCM).",
+                        text = if (isAr) {
+                            "يتم حفظ كلمات مرور الراوتر ومفاتيح API مشفّرة محلياً داخل هاتفك فقط باستخدام Android Keystore (AES-256-GCM)."
+                        } else {
+                            "Router passwords and API keys are stored encrypted locally on your device using Android Keystore (AES-256-GCM)."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -527,7 +578,7 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("حفظ الإعدادات", style = MaterialTheme.typography.titleMedium)
+                Text(strings.settingsSaveEncrypted, style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -564,6 +615,73 @@ private fun FeedbackBanner(message: String, isSuccess: Boolean) {
 }
 
 @Composable
+private fun LanguagePickerCard(
+    selectedLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
+) {
+    val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    GlowCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Translate,
+                contentDescription = null,
+                tint = if (tokens.isWireframe) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = strings.settingsLanguageTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = strings.settingsLanguageSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(if (tokens.isWireframe) 10.dp else 14.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(if (tokens.isWireframe) 10.dp else 14.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            AppLanguage.entries.forEach { option ->
+                val selected = selectedLanguage == option
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .testTag("settings_language_${option.name.lowercase()}")
+                        .clip(RoundedCornerShape(if (tokens.isWireframe) 7.dp else 10.dp))
+                        .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                        .clickable { onSelectLanguage(option) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = option.label(lang),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun DesignStylePickerCard(
     selectedStyle: AppDesignStyle,
     selectedThemeMode: AppThemeMode,
@@ -572,6 +690,8 @@ private fun DesignStylePickerCard(
     onSelectThemeMode: (AppThemeMode) -> Unit,
 ) {
     val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     GlowCard {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -584,12 +704,12 @@ private fun DesignStylePickerCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.settings_design_title),
+                    text = strings.settingsDesignTitle,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = stringResource(R.string.settings_design_subtitle),
+                    text = strings.settingsDesignSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -604,20 +724,10 @@ private fun DesignStylePickerCard(
                 ) {
                     rowStyles.forEach { style ->
                         val isSelected = selectedStyle == style
-                        val title = when (style) {
-                            AppDesignStyle.DEFAULT -> stringResource(R.string.settings_design_default)
-                            AppDesignStyle.WIREFRAME -> stringResource(R.string.settings_design_wireframe)
-                            AppDesignStyle.BREEZE -> stringResource(R.string.settings_design_breeze)
-                        }
-                        val desc = when (style) {
-                            AppDesignStyle.DEFAULT -> stringResource(R.string.settings_design_default_desc)
-                            AppDesignStyle.WIREFRAME -> stringResource(R.string.settings_design_wireframe_desc)
-                            AppDesignStyle.BREEZE -> stringResource(R.string.settings_design_breeze_desc)
-                        }
                         DesignOptionTile(
                             style = style,
-                            title = title,
-                            description = desc,
+                            title = style.label(lang),
+                            description = style.description(lang),
                             selected = isSelected,
                             isDarkPreview = tokens.isDark,
                             breezeAccentColor = breezeAccentColor,
@@ -637,7 +747,7 @@ private fun DesignStylePickerCard(
         if (selectedStyle == AppDesignStyle.WIREFRAME || selectedStyle == AppDesignStyle.BREEZE) {
             Spacer(modifier = Modifier.height(14.dp))
             Text(
-                text = stringResource(R.string.settings_theme_mode_title),
+                text = strings.settingsThemeTitle,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -653,10 +763,10 @@ private fun DesignStylePickerCard(
             ) {
                 AppThemeMode.entries.forEach { mode ->
                     val selected = selectedThemeMode == mode
-                    val (labelRes, icon) = when (mode) {
-                        AppThemeMode.DARK -> R.string.settings_theme_dark to Icons.Rounded.DarkMode
-                        AppThemeMode.LIGHT -> R.string.settings_theme_light to Icons.Rounded.LightMode
-                        AppThemeMode.SYSTEM -> R.string.settings_theme_system to Icons.Rounded.SettingsBrightness
+                    val icon = when (mode) {
+                        AppThemeMode.DARK -> Icons.Rounded.DarkMode
+                        AppThemeMode.LIGHT -> Icons.Rounded.LightMode
+                        AppThemeMode.SYSTEM -> Icons.Rounded.SettingsBrightness
                     }
                     Row(
                         modifier = Modifier
@@ -677,7 +787,7 @@ private fun DesignStylePickerCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = stringResource(labelRes),
+                            text = mode.label(lang),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,

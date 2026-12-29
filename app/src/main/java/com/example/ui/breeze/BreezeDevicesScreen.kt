@@ -25,10 +25,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AccessStatus
-import com.example.data.model.ConnectionBand
-import com.example.data.model.DeviceType
+import com.example.data.model.AppLanguage
+import com.example.data.model.AppMode
 import com.example.data.model.Formatters
 import com.example.data.model.UsagePeriod
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
 
 @Composable
@@ -37,8 +38,12 @@ fun BreezeDevicesScreen(
     palette: BreezePalette,
     onScanNetwork: () -> Unit,
     onOpenDevice: (String) -> Unit,
+    onOpenSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     val totalDailyMb = uiState.devices.sumOf { it.dailyUsedMb }
     val totalBlockedApps = uiState.devices.sumOf { it.blockedAppsCount }
     val totalSchedules = uiState.devices.sumOf { d -> d.schedules.count { it.isEnabled } }
@@ -56,12 +61,14 @@ fun BreezeDevicesScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BreezeStatTile(
-                        label = "Online Devices",
+                        label = if (isAr) "الأجهزة المتصلة" else "Online Devices",
                         value = uiState.onlineCount.toString(),
-                        delta = "+${uiState.onlineCount.coerceAtMost(2)}",
+                        delta = if (uiState.connectionStatus.isWifiConnected) "Wi-Fi" else "—",
                         deltaColor = palette.onTertiarySoft,
-                        captionLeft = "vs yesterday",
-                        captionRight = "of 32 max",
+                        captionLeft = uiState.connectionStatus.wifiSubnet.ifBlank {
+                            if (isAr) "الشبكة المحلية" else "Local LAN"
+                        },
+                        captionRight = if (isAr) "الحد 32" else "32 max",
                         progress = (uiState.onlineCount / 32f).coerceIn(0.08f, 1f),
                         barColor = palette.primary,
                         sparkPoints = listOf(0.22f, 0.39f, 0.28f, 0.67f, 0.85f),
@@ -70,12 +77,14 @@ fun BreezeDevicesScreen(
                         modifier = Modifier.weight(1f),
                     )
                     BreezeStatTile(
-                        label = "Data Today",
+                        label = if (isAr) "استهلاك اليوم" else "Data Today",
                         value = Formatters.formatData(totalDailyMb),
-                        delta = "+15%",
+                        delta = if (uiState.settings.mode == AppMode.PREVIEW) "+15%" else "Live",
                         deltaColor = palette.primaryText,
-                        captionLeft = "vs average",
-                        captionRight = "100 GB cap",
+                        captionLeft = uiState.connectionStatus.gatewayIp.ifBlank {
+                            if (isAr) "الراوتر" else "Gateway"
+                        },
+                        captionRight = if (isAr) "سقف 100 GB" else "100 GB cap",
                         progress = (totalDailyMb / (100.0 * 1024.0)).toFloat().coerceIn(0.10f, 1f),
                         barColor = palette.primary,
                         sparkPoints = listOf(0.18f, 0.33f, 0.50f, 0.39f, 0.80f),
@@ -89,12 +98,12 @@ fun BreezeDevicesScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BreezeStatTile(
-                        label = "Blocked Apps",
+                        label = if (isAr) "تطبيقات محظورة" else "Blocked Apps",
                         value = totalBlockedApps.toString(),
                         delta = if (totalBlockedApps == 0) "0" else "$totalBlockedApps",
                         deltaColor = palette.ink2,
-                        captionLeft = "unchanged",
-                        captionRight = "Active rules",
+                        captionLeft = if (isAr) "ثابت" else "unchanged",
+                        captionRight = if (isAr) "قواعد نشطة" else "Active rules",
                         progress = if (totalBlockedApps > 0) 1f else 0.15f,
                         barColor = palette.secondary,
                         sparkPoints = listOf(0.5f, 0.5f, 0.5f, 0.5f),
@@ -103,12 +112,12 @@ fun BreezeDevicesScreen(
                         modifier = Modifier.weight(1f),
                     )
                     BreezeStatTile(
-                        label = "Schedules",
+                        label = strings.navSchedules,
                         value = totalSchedules.toString(),
                         delta = if (totalSchedules > 0) "1" else "0",
                         deltaColor = palette.onTertiarySoft,
-                        captionLeft = "active today",
-                        captionRight = "Profiles",
+                        captionLeft = if (isAr) "نشط اليوم" else "active today",
+                        captionRight = if (isAr) "ملفات" else "Profiles",
                         progress = (totalSchedules / 4f).coerceIn(0.15f, 1f),
                         barColor = palette.tertiary,
                         sparkPoints = listOf(0.22f, 0.22f, 0.62f, 0.62f),
@@ -132,14 +141,14 @@ fun BreezeDevicesScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "Connected Devices",
+                        text = strings.devicesTitle,
                         style = BreezeTitleLg,
                         color = palette.ink,
                     )
                     BreezeCountBadge(count = uiState.devices.size, palette = palette)
                 }
                 BreezePillButton(
-                    text = if (uiState.isRefreshing) "Scanning..." else "Scan network",
+                    text = if (uiState.isRefreshing) strings.settingsTesting else strings.bzDialogScanNetwork,
                     onClick = onScanNetwork,
                     palette = palette,
                     leadingIcon = Icons.Outlined.WifiFind,
@@ -150,29 +159,59 @@ fun BreezeDevicesScreen(
             }
         }
 
+        // 2.5 Live Wi-Fi / Router Control Banner
+        if (uiState.settings.mode == AppMode.LIVE && !uiState.isRefreshing) {
+            if (!uiState.connectionStatus.isWifiConnected || uiState.connectionStatus.requiresRouterPassword) {
+                item(key = "live_status_card") {
+                    val offline = !uiState.connectionStatus.isWifiConnected
+                    BreezeCard(
+                        palette = palette,
+                        contentPadding = 14.dp,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = if (offline) {
+                                if (isAr) "غير متصل بشبكة Wi-Fi" else "Not connected to Wi-Fi"
+                            } else {
+                                if (isAr) "الراوتر: ${uiState.connectionStatus.gatewayIp}" else "Router: ${uiState.connectionStatus.gatewayIp}"
+                            },
+                            style = BreezeTitleMd,
+                            color = if (offline) palette.danger else palette.ink,
+                        )
+                        Text(
+                            text = if (offline) {
+                                uiState.connectionStatus.message
+                            } else {
+                                if (isAr) "تم فحص الشبكة بنجاح. أدخل كلمة مرور الراوتر من الإعدادات للتحكم بفصل الأجهزة."
+                                else "Network scanned. Enter your router password in Settings to block or pause devices."
+                            },
+                            style = BreezeLabelMd,
+                            color = palette.ink2,
+                        )
+                        BreezePillButton(
+                            text = if (offline) {
+                                if (isAr) "إعادة الفحص" else "Rescan Wi-Fi"
+                            } else {
+                                strings.navSettings
+                            },
+                            onClick = if (offline) onScanNetwork else onOpenSettings,
+                            palette = palette,
+                            variant = BreezeButtonVariant.SOFT_PRIMARY,
+                            compact = true,
+                        )
+                    }
+                }
+            }
+        }
+
         // 3. Device List Cards
         items(uiState.devices, key = { it.mac }) { device ->
-            val bandEn = when (device.band) {
-                ConnectionBand.WIFI_5G -> "5 GHz"
-                ConnectionBand.WIFI_24G -> "2.4 GHz"
-                ConnectionBand.LAN -> "Ethernet"
-            }
-            val typeEn = when (device.deviceType) {
-                DeviceType.SMARTPHONE -> "Mobile"
-                DeviceType.LAPTOP -> "Laptop"
-                DeviceType.SMART_TV -> "Smart TV"
-                DeviceType.TABLET -> "Tablet"
-                DeviceType.GAMING -> "Console"
-                DeviceType.IOT -> "IoT"
-            }
-            val statusEn = when {
-                device.isQuotaLocked -> "Quota Exceeded"
-                device.accessStatus == AccessStatus.ACTIVE -> if (device.isWarning80) "Quota Near" else "Active"
-                device.accessStatus == AccessStatus.BLOCKED_PERMANENT -> "Blocked"
-                device.accessStatus == AccessStatus.BLOCKED_TIMED -> "Paused"
-                device.accessStatus == AccessStatus.BLOCKED_PERIOD -> "Scheduled Block"
-                device.accessStatus == AccessStatus.OUTSIDE_SCHEDULE -> "Outside Schedule"
-                else -> "Active"
+            val bandLabel = device.band.label(lang)
+            val typeLabel = device.deviceType.label(lang)
+            val statusLabel = when {
+                device.isQuotaLocked -> strings.statusQuotaLocked
+                device.accessStatus == AccessStatus.ACTIVE -> if (device.isWarning80) strings.statusNearQuota else strings.statusActive
+                else -> device.accessStatus.label(lang)
             }
             val dailyMb = device.usedMb(UsagePeriod.DAILY)
             val dailyQuota = device.quotaMb(UsagePeriod.DAILY)
@@ -185,8 +224,8 @@ fun BreezeDevicesScreen(
             val barColor = when {
                 device.isQuotaLocked || device.isBlocked -> palette.primary
                 device.isWarning80 -> palette.warning
-                device.deviceType == DeviceType.SMART_TV -> palette.tertiary
-                device.deviceType == DeviceType.SMARTPHONE -> palette.success
+                device.deviceType == com.example.data.model.DeviceType.SMART_TV -> palette.tertiary
+                device.deviceType == com.example.data.model.DeviceType.SMARTPHONE -> palette.success
                 else -> palette.secondary
             }
 
@@ -233,7 +272,7 @@ fun BreezeDevicesScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "$typeEn · ${device.originalName} · $bandEn · $statusEn",
+                                text = "$typeLabel · ${device.originalName} · $bandLabel · $statusLabel",
                                 style = BreezeLabelMd,
                                 color = palette.ink2,
                                 maxLines = 2,
@@ -252,7 +291,11 @@ fun BreezeDevicesScreen(
                             maxLines = 1,
                         )
                         Text(
-                            text = if (dailyQuota != null) "of ${Formatters.formatData(dailyQuota)}" else "No quota set",
+                            text = if (dailyQuota != null) {
+                                if (isAr) "من ${Formatters.formatData(dailyQuota)}" else "of ${Formatters.formatData(dailyQuota)}"
+                            } else {
+                                strings.unlimited
+                            },
                             style = BreezeLabelSm,
                             color = palette.ink2,
                             maxLines = 1,

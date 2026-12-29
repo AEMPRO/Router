@@ -42,9 +42,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AccessStatus
 import com.example.data.model.AlertType
+import com.example.data.model.AppLanguage
 import com.example.data.model.DeviceType
 import com.example.data.model.Formatters
 import com.example.data.model.TrackedApp
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
 import java.util.Locale
 
@@ -64,6 +66,9 @@ fun WireframeProfileScreen(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     val profileDevice = remember(uiState.devices) {
         uiState.devices.firstOrNull { it.deviceType == DeviceType.TABLET }
             ?: uiState.devices.firstOrNull { it.blockedAppsCount > 0 }
@@ -71,35 +76,47 @@ fun WireframeProfileScreen(
     }
     var showEditDialog by remember { mutableStateOf(false) }
 
-    val dailyQuotaLabel = remember(profileDevice) {
-        profileDevice?.dailyQuotaMb?.let { Formatters.formatData(it) } ?: "Unlimited"
+    val dailyQuotaLabel = remember(profileDevice, lang) {
+        profileDevice?.dailyQuotaMb?.let { Formatters.formatData(it) } ?: strings.unlimited
     }
-    val statusLabel = remember(profileDevice) {
+    val statusLabel = remember(profileDevice, lang) {
         when (profileDevice?.accessStatus) {
-            AccessStatus.ACTIVE, null -> "Active"
-            AccessStatus.QUOTA_LOCKED -> "Locked"
-            else -> "Paused"
+            AccessStatus.ACTIVE, null -> strings.statusActive
+            AccessStatus.QUOTA_LOCKED -> strings.statusQuotaLocked
+            else -> strings.wfDeviceStatusPaused
         }
     }
 
-    val ytHours = remember(profileDevice) {
+    val ytHours = remember(profileDevice, lang) {
         val mins = profileDevice?.appUsages?.firstOrNull { it.app == TrackedApp.YOUTUBE }?.dailyDurationMin ?: 0
-        String.format(Locale.US, "%.1f hrs", mins / 60.0)
+        String.format(Locale.US, "%.1f", mins / 60.0) + if (isAr) " س" else " hrs"
     }
-    val ttHours = remember(profileDevice) {
+    val ttHours = remember(profileDevice, lang) {
         val mins = profileDevice?.appUsages?.firstOrNull { it.app == TrackedApp.TIKTOK }?.dailyDurationMin ?: 0
-        String.format(Locale.US, "%.1f hrs", mins / 60.0)
+        String.format(Locale.US, "%.1f", mins / 60.0) + if (isAr) " س" else " hrs"
     }
-    val igHours = remember(profileDevice) {
+    val igHours = remember(profileDevice, lang) {
         val mins = profileDevice?.appUsages?.firstOrNull { it.app == TrackedApp.INSTAGRAM }?.dailyDurationMin ?: 0
-        String.format(Locale.US, "%.1f hrs", mins / 60.0)
+        String.format(Locale.US, "%.1f", mins / 60.0) + if (isAr) " س" else " hrs"
     }
 
-    val trackedRows = remember(profileDevice) {
+    val trackedRows = remember(lang) {
         listOf(
-            Triple(TrackedApp.YOUTUBE, "YouTube", "Streaming video service") to Icons.Outlined.PlayArrow,
-            Triple(TrackedApp.TIKTOK, "TikTok", "Short-form video app") to Icons.Outlined.Videocam,
-            Triple(TrackedApp.INSTAGRAM, "Instagram", "Social media and reels") to Icons.Outlined.PhotoCamera,
+            Triple(
+                TrackedApp.YOUTUBE,
+                TrackedApp.YOUTUBE.label(lang),
+                if (isAr) "منصة بث الفيديو" else "Streaming video service",
+            ) to Icons.Outlined.PlayArrow,
+            Triple(
+                TrackedApp.TIKTOK,
+                TrackedApp.TIKTOK.label(lang),
+                if (isAr) "مقاطع الفيديو القصيرة" else "Short-form video app",
+            ) to Icons.Outlined.Videocam,
+            Triple(
+                TrackedApp.INSTAGRAM,
+                TrackedApp.INSTAGRAM.label(lang),
+                if (isAr) "التواصل الاجتماعي والريلز" else "Social media and reels",
+            ) to Icons.Outlined.PhotoCamera,
         )
     }
 
@@ -110,18 +127,18 @@ fun WireframeProfileScreen(
             .take(3)
     }
 
-    val scheduleSummary = remember(profileDevice) {
+    val scheduleSummary = remember(profileDevice, lang) {
         val rule = profileDevice?.schedules?.firstOrNull { it.isEnabled }
         if (rule != null) {
-            "${Formatters.formatClockMinutes(rule.startMinutes)} - ${Formatters.formatClockMinutes(rule.endMinutes)}"
+            "${Formatters.formatClockMinutes(rule.startMinutes, lang)} - ${Formatters.formatClockMinutes(rule.endMinutes, lang)}"
         } else {
-            "08:00 AM - 09:00 PM"
+            "${Formatters.formatClockMinutes(8 * 60, lang)} - ${Formatters.formatClockMinutes(21 * 60, lang)}"
         }
     }
 
     Column(modifier = modifier.fillMaxSize()) {
         WfTopHeader(
-            title = "Profile",
+            title = strings.navProfile,
             unreadAlertsCount = uiState.unreadAlertsCount,
             onToggleTheme = onToggleTheme,
             onStatusClick = onStatusClick,
@@ -150,7 +167,7 @@ fun WireframeProfileScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Person,
-                                    contentDescription = "Profile avatar",
+                                    contentDescription = strings.navProfile,
                                     tint = wf.mutedForeground,
                                     modifier = Modifier.size(29.dp),
                                 )
@@ -169,14 +186,19 @@ fun WireframeProfileScreen(
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
                                         Text(
-                                            text = profileDevice?.displayName ?: "Kids Tablet Profile",
+                                            text = profileDevice?.displayName
+                                                ?: if (isAr) "ملف الجهاز اللوحي" else "Kids Tablet Profile",
                                             style = WfH2,
                                             color = wf.foreground,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = "Managed under ZXHN H188A V1.0",
+                                            text = if (isAr) {
+                                                "مُدار عبر ZXHN H188A V1.0"
+                                            } else {
+                                                "Managed under ZXHN H188A V1.0"
+                                            },
                                             style = WfBodySm,
                                             color = wf.mutedForeground,
                                             maxLines = 2,
@@ -184,7 +206,7 @@ fun WireframeProfileScreen(
                                     }
                                     if (profileDevice != null) {
                                         WfDefaultButton(
-                                            text = "Edit Profile",
+                                            text = strings.edit,
                                             onClick = { showEditDialog = true },
                                             compact = true,
                                             tag = "wf_profile_edit_btn",
@@ -197,15 +219,15 @@ fun WireframeProfileScreen(
                                 ) {
                                     WfCountStat(
                                         value = (profileDevice?.blockedAppsCount ?: 0).toString(),
-                                        label = "Apps",
+                                        label = if (isAr) "تطبيقات" else "Apps",
                                     )
                                     WfCountStat(
                                         value = dailyQuotaLabel,
-                                        label = "Quota",
+                                        label = strings.bzQuotaLabel,
                                     )
                                     WfCountStat(
                                         value = statusLabel,
-                                        label = "Status",
+                                        label = strings.wfDetailStatusCap,
                                     )
                                 }
                             }
@@ -224,14 +246,14 @@ fun WireframeProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         WfStatTile(
-                            label = "Daily Consumption",
+                            label = if (isAr) "الاستهلاك اليومي" else "Daily Consumption",
                             value = Formatters.formatData(profileDevice?.dailyUsedMb ?: 0.0),
                             compactNumber = true,
                             icon = Icons.Outlined.BarChart,
                             modifier = Modifier.weight(1f),
                         )
                         WfStatTile(
-                            label = "YouTube Usage",
+                            label = if (isAr) "استهلاك يوتيوب" else "YouTube Usage",
                             value = ytHours,
                             compactNumber = true,
                             icon = Icons.Outlined.BarChart,
@@ -243,7 +265,7 @@ fun WireframeProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         WfStatTile(
-                            label = "TikTok Usage",
+                            label = if (isAr) "استهلاك تيك توك" else "TikTok Usage",
                             value = ttHours,
                             compactNumber = true,
                             sparkPoints = listOf(0.74f, 0.82f, 0.54f, 0.66f, 0.38f, 0.46f, 0.26f),
@@ -251,7 +273,7 @@ fun WireframeProfileScreen(
                             modifier = Modifier.weight(1f),
                         )
                         WfStatTile(
-                            label = "Instagram Usage",
+                            label = if (isAr) "استهلاك إنستجرام" else "Instagram Usage",
                             value = igHours,
                             compactNumber = true,
                             icon = Icons.Outlined.BarChart,
@@ -263,7 +285,7 @@ fun WireframeProfileScreen(
 
             item(key = "blocked_header") {
                 Text(
-                    text = "Blocked Applications",
+                    text = strings.bzDetailBlockAppsTitle,
                     style = WfH4,
                     color = wf.foreground,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
@@ -276,16 +298,16 @@ fun WireframeProfileScreen(
                 WfOutlinedListItem(
                     icon = icon,
                     title = appTitle,
-                    badge = if (isBlocked) "Blocked" else "Allowed",
+                    badge = if (isBlocked) strings.wfDetailAppBlocked else strings.wfDetailAppAllowed,
                     subtitle = appDesc,
-                    meta = "Restricted 24/7 · ZXHN H188A V1.0",
+                    meta = if (isAr) "تقييد 24/7 · ZXHN H188A V1.0" else "Restricted 24/7 · ZXHN H188A V1.0",
                     trailing = {
                         WfSwitch(
                             checked = isBlocked,
                             onCheckedChange = { checked ->
                                 profileDevice?.let { onToggleAppBlock(it.mac, app, checked) }
                             },
-                            contentDescription = "Block $appTitle",
+                            contentDescription = if (isAr) "حظر $appTitle" else "Block $appTitle",
                             tag = "wf_profile_app_switch_${app.id}",
                         )
                     },
@@ -296,7 +318,7 @@ fun WireframeProfileScreen(
             if (recentBlockAlerts.isNotEmpty()) {
                 item(key = "activity_header") {
                     Text(
-                        text = "Recent App Blocks",
+                        text = if (isAr) "سجل الحظر الأخير" else "Recent App Blocks",
                         style = WfH4,
                         color = wf.foreground,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
@@ -306,14 +328,14 @@ fun WireframeProfileScreen(
                     WfOutlinedListItem(
                         icon = Icons.Outlined.LocalOffer,
                         title = alert.title,
-                        badge = "Enforced",
+                        badge = strings.bzRuleActive,
                         subtitle = alert.message,
-                        meta = "${Formatters.formatRelativeTime(alert.timestampEpochMs)} · ZXHN H188A V1.0",
+                        meta = "${Formatters.formatRelativeTime(alert.timestampEpochMs, lang = lang)} · ZXHN H188A V1.0",
                         trailing = {
                             WfSwitch(
                                 checked = true,
                                 onCheckedChange = {},
-                                contentDescription = "Rule active",
+                                contentDescription = strings.bzRuleActive,
                             )
                         },
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -328,16 +350,25 @@ fun WireframeProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = "Profile Rules",
+                            text = if (isAr) "قواعد الملف" else "Profile Rules",
                             style = WfCardTitle,
                             color = wf.foreground,
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        WfPropRow(label = "Daily Data Quota", value = "$dailyQuotaLabel per day")
+                        WfPropRow(
+                            label = if (isAr) "حصة البيانات اليومية" else "Daily Data Quota",
+                            value = if (isAr) "$dailyQuotaLabel يومياً" else "$dailyQuotaLabel per day",
+                        )
                         HorizontalDivider(thickness = 1.dp, color = wf.border)
-                        WfPropRow(label = "Access Schedule", value = scheduleSummary)
+                        WfPropRow(
+                            label = if (isAr) "جدول الوصول" else "Access Schedule",
+                            value = scheduleSummary,
+                        )
                         HorizontalDivider(thickness = 1.dp, color = wf.border)
-                        WfPropRow(label = "Exceeded Quota Action", value = "Block Internet Access")
+                        WfPropRow(
+                            label = if (isAr) "إجراء عند نفاد الحصة" else "Exceeded Quota Action",
+                            value = if (isAr) "فصل الإنترنت تلقائياً" else "Block Internet Access",
+                        )
                     }
                 }
             }

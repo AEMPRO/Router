@@ -75,7 +75,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -111,7 +110,7 @@ object Routes {
 
 private data class TopNavItem(
     val pageIndex: Int,
-    val labelRes: Int,
+    val label: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val tag: String,
@@ -134,6 +133,7 @@ class MainActivity : ComponentActivity() {
                 designStyle = uiState.settings.designStyle,
                 themeMode = uiState.settings.themeMode,
                 breezeAccent = uiState.settings.breezeAccent,
+                language = uiState.settings.language,
             ) {
                 val isDark = NetShieldThemeExt.tokens.isDark
                 LaunchedEffect(isDark) {
@@ -162,13 +162,14 @@ private fun NetShieldRoot(viewModel: NetShieldViewModel) {
     val activeDevice by viewModel.activeDevice.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val strings = NetShieldThemeExt.strings
 
-    val navItems = remember {
+    val navItems = remember(strings) {
         listOf(
-            TopNavItem(0, R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
-            TopNavItem(1, R.string.nav_devices, Icons.Rounded.Devices, Icons.Outlined.Devices, "nav_devices"),
-            TopNavItem(2, R.string.nav_analytics, Icons.Rounded.Analytics, Icons.Outlined.Analytics, "nav_analytics"),
-            TopNavItem(3, R.string.nav_settings, Icons.Rounded.Settings, Icons.Outlined.Settings, "nav_settings"),
+            TopNavItem(0, strings.navHome, Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
+            TopNavItem(1, strings.navDevices, Icons.Rounded.Devices, Icons.Outlined.Devices, "nav_devices"),
+            TopNavItem(2, strings.navAnalytics, Icons.Rounded.Analytics, Icons.Outlined.Analytics, "nav_analytics"),
+            TopNavItem(3, strings.navSettings, Icons.Rounded.Settings, Icons.Outlined.Settings, "nav_settings"),
         )
     }
 
@@ -361,6 +362,8 @@ private fun NetShieldRoot(viewModel: NetShieldViewModel) {
                                             onBlockTimed = viewModel::blockDeviceTimed,
                                             onBlockPeriod = viewModel::blockDevicePeriod,
                                             onRestoreDevice = viewModel::restoreDevice,
+                                            onRefresh = viewModel::refreshAll,
+                                            onOpenSettings = { selectTab(3) },
                                             onToggleTheme = onToggleTheme,
                                         )
                                         2 -> AnalyticsScreen(
@@ -375,11 +378,13 @@ private fun NetShieldRoot(viewModel: NetShieldViewModel) {
                                             settings = uiState.settings,
                                             feedback = uiState.testFeedback,
                                             onSaveSettings = viewModel::saveSettings,
+                                            onSelectLanguage = viewModel::setLanguage,
                                             onSelectDesignStyle = viewModel::setDesignStyle,
                                             onSelectThemeMode = viewModel::setThemeMode,
                                             onToggleTheme = onToggleTheme,
                                             onTestRouter = viewModel::testRouterConnection,
                                             onTestDns = viewModel::testDnsConnection,
+                                            onDetectGateway = viewModel::detectGatewayIp,
                                         )
                                     }
                                 }
@@ -477,19 +482,19 @@ private fun NetShieldBottomNavBar(
                             ) {
                                 Icon(
                                     imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                    contentDescription = stringResource(item.labelRes),
+                                    contentDescription = item.label,
                                 )
                             }
                         } else {
                             Icon(
                                 imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                contentDescription = stringResource(item.labelRes),
+                                contentDescription = item.label,
                             )
                         }
                     },
                     label = {
                         Text(
-                            text = stringResource(item.labelRes),
+                            text = item.label,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                         )
@@ -539,17 +544,17 @@ private fun NetShieldSideNavRail(
                         ) {
                             Icon(
                                 imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                contentDescription = stringResource(item.labelRes),
+                                contentDescription = item.label,
                             )
                         }
                     } else {
                         Icon(
                             imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                            contentDescription = stringResource(item.labelRes),
+                            contentDescription = item.label,
                         )
                     }
                 },
-                label = { Text(stringResource(item.labelRes), maxLines = 1) },
+                label = { Text(item.label, maxLines = 1) },
                 colors = NavigationRailItemDefaults.colors(
                     selectedIconColor = if (isWireframe) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.secondary,
                     selectedTextColor = if (isWireframe) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.secondary,

@@ -40,7 +40,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppLanguage
+import com.example.data.model.Formatters
 import com.example.data.model.ScheduleRule
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
 
 @Composable
@@ -52,11 +55,17 @@ fun BreezeSchedulesScreen(
     onDeleteSchedule: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     var selectedRangeChip by remember { mutableIntStateOf(1) }
     var selectedDayIndex by remember { mutableIntStateOf(0) }
     var showAddDialog by remember { mutableStateOf(false) }
 
-    val dayLabels = remember { listOf("Sat" to "28", "Sun" to "29", "Mon" to "30", "Tue" to "31", "Wed" to "1", "Thu" to "2", "Fri" to "3") }
+    val dayNums = remember { listOf("28", "29", "30", "31", "1", "2", "3") }
+    val dayShortLabels = Formatters.dayLabelsShort(lang)
+    val dayLabels = remember(lang) { dayShortLabels.zip(dayNums) }
+
     val allRules = remember(uiState.devices) {
         uiState.devices.flatMap { device ->
             device.schedules.map { rule -> device.displayName to rule }
@@ -88,11 +97,19 @@ fun BreezeSchedulesScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("December 2026", style = BreezeTitleLg, color = palette.ink)
-                        Text("Dec 28 – Jan 3", style = BreezeLabelMd, color = palette.ink2)
+                        Text(
+                            text = if (isAr) "ديسمبر 2026" else "December 2026",
+                            style = BreezeTitleLg,
+                            color = palette.ink,
+                        )
+                        Text(
+                            text = if (isAr) "28 ديسمبر – 3 يناير" else "Dec 28 – Jan 3",
+                            style = BreezeLabelMd,
+                            color = palette.ink2,
+                        )
                     }
                     BreezePillButton(
-                        text = "Add Schedule",
+                        text = strings.bzAddScheduleBtn,
                         onClick = { showAddDialog = true },
                         palette = palette,
                         compact = true,
@@ -101,11 +118,16 @@ fun BreezeSchedulesScreen(
                 }
 
                 // Quick range chips
+                val rangeChips = if (isAr) {
+                    listOf("اليوم", "هذا الأسبوع", "ساعات العمل", "كل الملفات")
+                } else {
+                    listOf("Today", "This week", "Working hours", "All profiles")
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    listOf("Today", "This week", "Working hours", "All profiles").forEachIndexed { idx, label ->
+                    rangeChips.forEachIndexed { idx, label ->
                         BreezeFilterChip(
                             text = label,
                             selected = selectedRangeChip == idx,
@@ -154,7 +176,7 @@ fun BreezeSchedulesScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
-                                    Text(day, style = BreezeLabelSm, color = fg)
+                                    Text(day, style = BreezeLabelSm, color = fg, maxLines = 1)
                                     Text(num, style = BreezeLabelMd, color = fg)
                                 }
                             }
@@ -168,7 +190,7 @@ fun BreezeSchedulesScreen(
                         }
                         if (timelineEntries.isEmpty()) {
                             Text(
-                                text = "No schedules configured for this filter.",
+                                text = strings.bzSchedulesEmpty,
                                 style = BreezeLabelMd,
                                 color = palette.ink2,
                                 modifier = Modifier.padding(vertical = 8.dp),
@@ -187,8 +209,8 @@ fun BreezeSchedulesScreen(
                                     } else {
                                         (1440 - rule.startMinutes) + rule.endMinutes
                                     }
-                                    val startStr = formatClockEn(rule.startMinutes)
-                                    val durStr = "${durationMin / 60}h ${durationMin % 60}m"
+                                    val startStr = Formatters.formatClockMinutes(rule.startMinutes, lang)
+                                    val durStr = Formatters.formatDurationMinutes(durationMin, lang)
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -240,7 +262,7 @@ fun BreezeSchedulesScreen(
             } else {
                 (1440 - rule.startMinutes) + rule.endMinutes
             }
-            val durStr = "${durationMin / 60}h ${durationMin % 60}m"
+            val durStr = Formatters.formatDurationMinutes(durationMin, lang)
             val statusBg: Color
             val statusFg: Color
             val statusLabel: String
@@ -248,17 +270,17 @@ fun BreezeSchedulesScreen(
                 !rule.isEnabled -> {
                     statusBg = palette.danger
                     statusFg = palette.onDanger
-                    statusLabel = "Paused"
+                    statusLabel = strings.bzPausedLabel
                 }
                 rule.daysMask == 0b1111111 -> {
                     statusBg = palette.warning
                     statusFg = palette.onWarning
-                    statusLabel = "Recurring"
+                    statusLabel = if (isAr) "متكرر" else "Recurring"
                 }
                 else -> {
                     statusBg = palette.success
                     statusFg = palette.onSuccess
-                    statusLabel = "Active"
+                    statusLabel = strings.bzActiveLabel
                 }
             }
             Surface(
@@ -287,7 +309,7 @@ fun BreezeSchedulesScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "${formatClockEn(rule.startMinutes)} · $durStr · ${formatDaysEn(rule.daysMask)}",
+                            text = "${Formatters.formatClockMinutes(rule.startMinutes, lang)} · $durStr · ${Formatters.formatDaysMask(rule.daysMask, lang)}",
                             style = BreezeLabelMd,
                             color = palette.ink2,
                             maxLines = 1,
@@ -306,7 +328,7 @@ fun BreezeSchedulesScreen(
                         IconButton(onClick = { onDeleteSchedule(rule.id) }) {
                             Icon(
                                 imageVector = Icons.Outlined.DeleteOutline,
-                                contentDescription = "Delete schedule",
+                                contentDescription = strings.delete,
                                 tint = palette.ink2,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -334,7 +356,7 @@ fun BreezeSchedulesScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = "${allRules.size} profiles configured",
+                        text = if (isAr) "${allRules.size} قواعد مفعّلة" else "${allRules.size} profiles configured",
                         style = BreezeLabelMd,
                         color = palette.ink2,
                     )
@@ -344,14 +366,14 @@ fun BreezeSchedulesScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BreezePillButton(
-                        text = "Filter All",
+                        text = strings.wfFilterAll,
                         onClick = { selectedRangeChip = 1 },
                         palette = palette,
                         variant = BreezeButtonVariant.SECONDARY,
                         modifier = Modifier.weight(1f),
                     )
                     BreezePillButton(
-                        text = "Add Schedule",
+                        text = strings.bzAddScheduleBtn,
                         onClick = { showAddDialog = true },
                         palette = palette,
                         variant = BreezeButtonVariant.PRIMARY,
@@ -374,25 +396,4 @@ fun BreezeSchedulesScreen(
             },
         )
     }
-}
-
-private fun formatClockEn(minutes: Int): String {
-    val clamped = ((minutes % 1440) + 1440) % 1440
-    val h24 = clamped / 60
-    val m = clamped % 60
-    val suffix = if (h24 < 12) "AM" else "PM"
-    val h12 = when {
-        h24 == 0 -> 12
-        h24 > 12 -> h24 - 12
-        else -> h24
-    }
-    return String.format("%02d:%02d %s", h12, m, suffix)
-}
-
-private fun formatDaysEn(mask: Int): String {
-    if (mask == 0b1111111) return "Daily"
-    if (mask == 0b0111110) return "Sun-Thu"
-    val labels = listOf("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri")
-    val active = labels.indices.filter { (mask and (1 shl it)) != 0 }.map { labels[it] }
-    return if (active.isEmpty()) "None" else active.joinToString(", ")
 }

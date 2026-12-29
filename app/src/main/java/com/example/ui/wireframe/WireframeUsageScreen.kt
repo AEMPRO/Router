@@ -33,9 +33,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.data.model.ConnectionBand
+import com.example.data.model.AppLanguage
 import com.example.data.model.Formatters
+import com.example.data.model.TrackedApp
 import com.example.data.model.UsagePeriod
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
 
 /**
@@ -52,11 +54,20 @@ fun WireframeUsageScreen(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     var dailyRangeIdx by remember { mutableIntStateOf(0) }
     var appRangeIdx by remember { mutableIntStateOf(0) }
 
-    val dailyRanges = remember { listOf("Dec 23 - Dec 29", "Last 30 Days", "This Quarter") }
-    val appRanges = remember { listOf("Today, Dec 29", "This Week", "This Month") }
+    val dailyRanges = remember(lang) {
+        if (isAr) listOf("آخر 7 أيام", "آخر 30 يوماً", "هذا الربع")
+        else listOf("Last 7 Days", "Last 30 Days", "This Quarter")
+    }
+    val appRanges = remember(lang) {
+        if (isAr) listOf("اليوم", "هذا الأسبوع", "هذا الشهر")
+        else listOf("Today", "This Week", "This Month")
+    }
 
     val dailyTotal = remember(uiState.devices) { uiState.devices.sumOf { it.dailyUsedMb } }
     val weeklyTotal = remember(uiState.devices) { uiState.devices.sumOf { it.weeklyUsedMb } }
@@ -93,29 +104,18 @@ fun WireframeUsageScreen(
         }
     }
 
-    val topAppsLegend = remember(uiState.networkAppBreakdown) {
-        val names = uiState.networkAppBreakdown.take(3).map {
-            when (it.first.id) {
-                "youtube" -> "YouTube"
-                "tiktok" -> "TikTok"
-                "instagram" -> "Instagram"
-                "facebook" -> "Facebook"
-                "netflix" -> "Netflix"
-                "snapchat" -> "Snapchat"
-                "gaming" -> "Gaming"
-                else -> "Web"
-            }
-        }
+    val topAppsLegend = remember(uiState.networkAppBreakdown, lang) {
+        val names = uiState.networkAppBreakdown.take(3).map { it.first.label(lang) }
         Triple(
-            names.getOrElse(0) { "YouTube" },
-            names.getOrElse(1) { "TikTok" },
-            names.getOrElse(2) { "Instagram" },
+            names.getOrElse(0) { TrackedApp.YOUTUBE.label(lang) },
+            names.getOrElse(1) { TrackedApp.TIKTOK.label(lang) },
+            names.getOrElse(2) { TrackedApp.INSTAGRAM.label(lang) },
         )
     }
 
     Column(modifier = modifier.fillMaxSize()) {
         WfTopHeader(
-            title = "Usage",
+            title = strings.navUsage,
             unreadAlertsCount = uiState.unreadAlertsCount,
             onToggleTheme = onToggleTheme,
             onStatusClick = onStatusClick,
@@ -135,11 +135,7 @@ fun WireframeUsageScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    listOf(
-                        UsagePeriod.DAILY to "Daily",
-                        UsagePeriod.WEEKLY to "Weekly",
-                        UsagePeriod.MONTHLY to "Monthly",
-                    ).forEach { (period, label) ->
+                    UsagePeriod.entries.forEach { period ->
                         val selected = uiState.selectedPeriod == period
                         Box(
                             modifier = Modifier
@@ -162,7 +158,7 @@ fun WireframeUsageScreen(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
-                                        text = label,
+                                        text = period.label(lang),
                                         style = WfBodySm.copy(
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Medium,
@@ -187,20 +183,20 @@ fun WireframeUsageScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         WfStatTile(
-                            label = "Today Total",
+                            label = if (isAr) "استهلاك اليوم" else "Today Total",
                             value = Formatters.formatData(dailyTotal),
                             compactNumber = true,
                             delta = "+14%",
-                            caption = "vs yesterday avg",
+                            caption = if (isAr) "مقارنة بمتوسط أمس" else "vs yesterday avg",
                             icon = Icons.Outlined.BarChart,
                             modifier = Modifier.weight(1f),
                         )
                         WfStatTile(
-                            label = "Weekly Average",
+                            label = if (isAr) "الاستهلاك الأسبوعي" else "Weekly Average",
                             value = Formatters.formatData(weeklyTotal),
                             compactNumber = true,
                             delta = "+5%",
-                            caption = "vs last week",
+                            caption = if (isAr) "مقارنة بالأسبوع الماضي" else "vs last week",
                             icon = Icons.Outlined.BarChart,
                             modifier = Modifier.weight(1f),
                         )
@@ -210,21 +206,21 @@ fun WireframeUsageScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         WfStatTile(
-                            label = "Monthly Total",
+                            label = if (isAr) "الإجمالي الشهري" else "Monthly Total",
                             value = Formatters.formatData(monthlyTotal),
                             compactNumber = true,
                             delta = "-8%",
-                            caption = "vs last month",
+                            caption = if (isAr) "مقارنة بالشهر الماضي" else "vs last month",
                             negative = true,
                             sparkPoints = listOf(0.74f, 0.82f, 0.54f, 0.66f, 0.38f, 0.46f, 0.26f),
                             icon = Icons.Outlined.BarChart,
                             modifier = Modifier.weight(1f),
                         )
                         WfStatTile(
-                            label = "Active Devices",
+                            label = if (isAr) "الأجهزة النشطة" else "Active Devices",
                             value = uiState.onlineCount.toString(),
                             delta = "0%",
-                            caption = "steady connection",
+                            caption = if (isAr) "اتصال مستقر" else "steady connection",
                             icon = Icons.Outlined.BarChart,
                             modifier = Modifier.weight(1f),
                         )
@@ -234,24 +230,36 @@ fun WireframeUsageScreen(
 
             item(key = "daily_chart") {
                 WfGroupedBarChartCard(
-                    title = "Daily Data Consumption",
+                    title = strings.wfUsageDailyTrend,
                     rangeLabel = dailyRanges[dailyRangeIdx],
                     rangeOptions = dailyRanges,
                     onSelectRange = { dailyRangeIdx = it },
-                    xLabels = listOf("Mon", "Tue", "Wed", "Fri", "Sat", "Sun"),
+                    xLabels = if (isAr) {
+                        listOf("إث", "ثل", "أر", "جم", "سب", "أح")
+                    } else {
+                        listOf("Mon", "Tue", "Wed", "Fri", "Sat", "Sun")
+                    },
                     groups = dayGroups,
-                    legend = Triple("Video Streaming", "Social Media", "Downloads & Web"),
+                    legend = if (isAr) {
+                        Triple("بث الفيديو", "التواصل الاجتماعي", "التحميلات والويب")
+                    } else {
+                        Triple("Video Streaming", "Social Media", "Downloads & Web")
+                    },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
 
             item(key = "app_breakdown_chart") {
                 WfGroupedBarChartCard(
-                    title = "App Category Breakdown",
+                    title = strings.wfUsageAppBreakdown,
                     rangeLabel = appRanges[appRangeIdx],
                     rangeOptions = appRanges,
                     onSelectRange = { appRangeIdx = it },
-                    xLabels = listOf("6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"),
+                    xLabels = if (isAr) {
+                        listOf("6 ص", "9 ص", "12 م", "3 م", "6 م", "9 م")
+                    } else {
+                        listOf("6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM")
+                    },
                     groups = appGroups,
                     legend = topAppsLegend,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -259,16 +267,13 @@ fun WireframeUsageScreen(
             }
 
             items(uiState.topDevices.take(5), key = { "usage_${it.mac}" }) { device ->
-                val bandEn = when (device.band) {
-                    ConnectionBand.WIFI_5G -> "5 GHz Wi-Fi"
-                    ConnectionBand.WIFI_24G -> "2.4 GHz Wi-Fi"
-                    ConnectionBand.LAN -> "Ethernet"
-                }
+                val bandLabel = device.band.label(lang)
                 val activeAppsCount = device.appUsages.count { !it.isBlocked && it.usedMb(uiState.selectedPeriod) > 0 }
+                val activeAppsLabel = if (isAr) "$activeAppsCount تطبيقات نشطة" else "$activeAppsCount active apps"
                 WfOutlinedListItem(
                     icon = wfDeviceIcon(device.deviceType),
                     title = device.displayName,
-                    meta = "$bandEn · $activeAppsCount active apps · ${Formatters.formatData(device.usedMb(uiState.selectedPeriod))}",
+                    meta = "$bandLabel · $activeAppsLabel · ${Formatters.formatData(device.usedMb(uiState.selectedPeriod))}",
                     alignTop = false,
                     onClick = { onOpenDevice(device.mac) },
                     modifier = Modifier.padding(horizontal = 16.dp),

@@ -19,8 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -41,14 +41,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AppDesignStyle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.AppThemeMode
 import com.example.data.model.BreezeAccent
 import com.example.data.model.ConnectionSettings
 import com.example.data.model.DnsProvider
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.TestFeedback
 
 @Composable
@@ -58,6 +62,7 @@ fun BreezeSettingsScreen(
     feedback: TestFeedback,
     palette: BreezePalette,
     onSaveSettings: (ConnectionSettings) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectDesignStyle: (AppDesignStyle) -> Unit,
     onSelectThemeMode: (AppThemeMode) -> Unit,
     onSelectAccent: (BreezeAccent) -> Unit,
@@ -67,7 +72,10 @@ fun BreezeSettingsScreen(
     onExportLogs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var firmwareCheckEnabled by remember { mutableStateOf(true) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
     var showDesignDialog by remember { mutableStateOf(false) }
     var showRouterDialog by remember { mutableStateOf(false) }
     var showDnsDialog by remember { mutableStateOf(false) }
@@ -89,11 +97,11 @@ fun BreezeSettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("Management Logs", style = BreezeTitleLg, color = palette.ink)
+                        Text(strings.bzSettingsMgmtLogs, style = BreezeTitleLg, color = palette.ink)
                         BreezeCountBadge(count = devicesCount, palette = palette)
                     }
                     BreezePillButton(
-                        text = "Export",
+                        text = strings.bzSettingsExportBtn,
                         onClick = onExportLogs,
                         palette = palette,
                         leadingIcon = Icons.Outlined.Download,
@@ -110,11 +118,11 @@ fun BreezeSettingsScreen(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         BreezeLogToggleRow(
                             icon = Icons.Outlined.AdminPanelSettings,
-                            title = "Superuser Login",
+                            title = strings.bzSettingsSuperuserLogin,
                             subtitle = if (settings.mode == AppMode.LIVE) {
-                                "Admin session initiated from ${settings.routerHost}"
+                                "${strings.bzSettingsAdminSession} ${settings.routerHost}"
                             } else {
-                                "Preview mode active (${settings.routerHost})"
+                                "${strings.bzSettingsPreviewSession} ${settings.routerHost}"
                             },
                             checked = settings.mode == AppMode.LIVE,
                             onCheckedChange = { live ->
@@ -127,8 +135,8 @@ fun BreezeSettingsScreen(
                         HorizontalDivider(thickness = 1.dp, color = palette.line)
                         BreezeLogToggleRow(
                             icon = Icons.Outlined.SystemUpdate,
-                            title = "Firmware Check",
-                            subtitle = "ZXHN H188A V1.0 up to date",
+                            title = strings.bzSettingsFirmwareCheck,
+                            subtitle = strings.bzSettingsFirmwareUpToDate,
                             checked = firmwareCheckEnabled,
                             onCheckedChange = { firmwareCheckEnabled = it },
                             barColor = palette.secondary,
@@ -138,8 +146,8 @@ fun BreezeSettingsScreen(
                         HorizontalDivider(thickness = 1.dp, color = palette.line)
                         BreezeLogToggleRow(
                             icon = Icons.Outlined.Gavel,
-                            title = "Quota Enforcements",
-                            subtitle = "$devicesCount connected devices monitored",
+                            title = strings.bzSettingsQuotaEnforcements,
+                            subtitle = "$devicesCount ${strings.bzSettingsDevicesMonitored}",
                             checked = settings.notificationsEnabled,
                             onCheckedChange = { enabled ->
                                 onSaveSettings(settings.copy(notificationsEnabled = enabled))
@@ -156,18 +164,29 @@ fun BreezeSettingsScreen(
         // 2. System Preferences
         item(key = "system_preferences") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("System Preferences", style = BreezeTitleLg, color = palette.ink)
+                Text(strings.bzSettingsSysPrefs, style = BreezeTitleLg, color = palette.ink)
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = palette.surface,
                     border = BorderStroke(1.dp, palette.line),
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
+                        // Language Picker
+                        BreezePreferenceNavRow(
+                            title = strings.bzSettingsLanguage,
+                            subtitle = strings.bzSettingsLanguageSub,
+                            badge = settings.language.label(lang),
+                            palette = palette,
+                            onClick = { showLanguageDialog = true },
+                            tag = "breeze_pref_language",
+                        )
+                        HorizontalDivider(thickness = 1.dp, color = palette.line)
+
                         // Design Style Picker
                         BreezePreferenceNavRow(
-                            title = "Design Style",
-                            subtitle = "Current: ${settings.designStyle.labelAr} · Switch UI theme",
-                            badge = settings.designStyle.labelAr,
+                            title = strings.bzSettingsDesignStyle,
+                            subtitle = "${strings.bzSettingsDesignSubPrefix} ${settings.designStyle.label(lang)}",
+                            badge = settings.designStyle.label(lang),
                             palette = palette,
                             onClick = { showDesignDialog = true },
                             tag = "breeze_pref_design_style",
@@ -191,15 +210,15 @@ fun BreezeSettingsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Text("Superuser Access", style = BreezeTitleMd, color = palette.ink)
+                                    Text(strings.bzSettingsSuperuserAccess, style = BreezeTitleMd, color = palette.ink)
                                     BreezeStatusPill(
-                                        text = if (settings.mode == AppMode.LIVE) "Enabled" else "Preview",
+                                        text = if (settings.mode == AppMode.LIVE) strings.bzSettingsEnabled else strings.bzSettingsPreview,
                                         containerColor = if (settings.mode == AppMode.LIVE) palette.success else palette.secondarySoft,
                                         contentColor = if (settings.mode == AppMode.LIVE) palette.onSuccess else palette.onSecondarySoft,
                                     )
                                 }
                                 Text(
-                                    text = "Admin user credentials for ${settings.routerHost}",
+                                    text = "${strings.bzSettingsAdminCredsFor} ${settings.routerHost}",
                                     style = BreezeLabelSm,
                                     color = palette.ink2,
                                 )
@@ -216,10 +235,10 @@ fun BreezeSettingsScreen(
 
                         // Dual-Band Operation & DNS
                         BreezePreferenceNavRow(
-                            title = "Dual-Band Operation",
+                            title = strings.bzSettingsDualBandOp,
                             subtitle = when (settings.dnsProvider) {
-                                DnsProvider.NONE -> "5 GHz and 2.4 GHz online · Tap to configure DNS"
-                                DnsProvider.NEXTDNS -> "NextDNS connected · Profile ${settings.nextDnsProfileId.ifBlank { "unconfigured" }}"
+                                DnsProvider.NONE -> strings.bzSettingsDualBandOnlineHint
+                                DnsProvider.NEXTDNS -> "${strings.bzSettingsNextDnsConnected} ${settings.nextDnsProfileId.ifBlank { "—" }}"
                                 DnsProvider.ADGUARD_HOME -> "AdGuard Home · ${settings.adGuardHost}"
                             },
                             badge = null,
@@ -231,8 +250,8 @@ fun BreezeSettingsScreen(
 
                         // Firmware Version
                         BreezePreferenceNavRow(
-                            title = "Firmware Version",
-                            subtitle = "ZXHN H188A V1.0 software build",
+                            title = strings.bzSettingsFirmwareVersion,
+                            subtitle = strings.bzSettingsFirmwareSub,
                             badge = "V1.0",
                             palette = palette,
                             onClick = onOpenStatus,
@@ -246,7 +265,7 @@ fun BreezeSettingsScreen(
         // 3. Appearance & 8 Accent Color Presets
         item(key = "appearance") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Appearance", style = BreezeTitleLg, color = palette.ink)
+                Text(strings.bzSettingsAppearance, style = BreezeTitleLg, color = palette.ink)
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = palette.surface,
@@ -265,9 +284,9 @@ fun BreezeSettingsScreen(
                                 modifier = Modifier.weight(1f).padding(end = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
-                                Text("Dark Mode", style = BreezeTitleMd, color = palette.ink)
+                                Text(strings.bzSettingsDarkMode, style = BreezeTitleMd, color = palette.ink)
                                 Text(
-                                    text = "Switch between Light and Dark theme",
+                                    text = strings.bzSettingsDarkModeSub,
                                     style = BreezeLabelSm,
                                     color = palette.ink2,
                                 )
@@ -293,8 +312,8 @@ fun BreezeSettingsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("Accent Color", style = BreezeTitleMd, color = palette.ink)
-                                Text("8 presets", style = BreezeLabelSm, color = palette.ink2)
+                                Text(strings.bzSettingsAccentColor, style = BreezeTitleMd, color = palette.ink)
+                                Text(strings.bzSettingsPresetsCount, style = BreezeLabelSm, color = palette.ink2)
                             }
                             BreezeAccent.entries.chunked(4).forEach { rowAccents ->
                                 Row(
@@ -308,6 +327,7 @@ fun BreezeSettingsScreen(
                                                 .minimumInteractiveComponentSize()
                                                 .size(52.dp)
                                                 .clip(CircleShape)
+                                                .semantics { contentDescription = accent.label(lang) }
                                                 .clickable(role = Role.Button) { onSelectAccent(accent) }
                                                 .testTag("breeze_accent_${accent.name.lowercase()}"),
                                             contentAlignment = Alignment.Center,
@@ -345,14 +365,24 @@ fun BreezeSettingsScreen(
         }
     }
 
+    if (showLanguageDialog) {
+        BreezeOptionPickerDialog(
+            title = strings.bzSettingsLanguage,
+            options = AppLanguage.entries.map { it to it.label(lang) },
+            selected = settings.language,
+            palette = palette,
+            onSelect = { selectedLang ->
+                onSelectLanguage(selectedLang)
+                showLanguageDialog = false
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
     if (showDesignDialog) {
         BreezeOptionPickerDialog(
-            title = "Design Style",
-            options = listOf(
-                AppDesignStyle.DEFAULT to "الافتراضي — Original dark tech layout",
-                AppDesignStyle.WIREFRAME to "wireframe — Minimalist monochrome UI",
-                AppDesignStyle.BREEZE to "breeze — Vibrant Light/Dark with 8 accents",
-            ),
+            title = strings.bzSettingsDesignStyle,
+            options = AppDesignStyle.entries.map { it to "${it.label(lang)} — ${it.description(lang)}" },
             selected = settings.designStyle,
             palette = palette,
             onSelect = { style ->
@@ -515,7 +545,7 @@ private fun BreezePreferenceNavRow(
             )
         }
         Icon(
-            imageVector = Icons.Outlined.ChevronRight,
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
             tint = palette.ink2,
             modifier = Modifier.size(20.dp),

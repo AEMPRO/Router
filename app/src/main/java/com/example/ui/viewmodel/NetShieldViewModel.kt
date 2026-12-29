@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.model.AccessStatus
 import com.example.data.model.AlertEventUi
 import com.example.data.model.AppDesignStyle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.AppThemeMode
 import com.example.data.model.BreezeAccent
@@ -38,12 +39,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-enum class DeviceFilter(val labelAr: String) {
-    ALL("الكل"),
-    ONLINE("المتصلون"),
-    BLOCKED("المحظورون"),
-    QUOTA_LOCKED("تجاوزوا الحصة"),
-    WARNING_80("قريبون من 80%"),
+enum class DeviceFilter(val labelAr: String, val labelEn: String) {
+    ALL("الكل", "All"),
+    ONLINE("المتصلون", "Online"),
+    BLOCKED("المحظورون", "Blocked"),
+    QUOTA_LOCKED("تجاوزوا الحصة", "Quota Locked"),
+    WARNING_80("قريبون من 80%", "Near 80%");
+
+    fun label(lang: AppLanguage): String = if (lang == AppLanguage.ARABIC) labelAr else labelEn
 }
 
 @Immutable
@@ -146,7 +149,8 @@ class NetShieldViewModel(
                 device.originalName.lowercase().contains(q) ||
                 device.ipAddress.lowercase().contains(q) ||
                 device.mac.lowercase().contains(q) ||
-                device.deviceType.labelAr.contains(q)
+                device.deviceType.labelAr.contains(q) ||
+                device.deviceType.labelEn.lowercase().contains(q)
             matchesFilter && matchesQuery
         }
 
@@ -238,8 +242,9 @@ class NetShieldViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.ensureSeeded()
-            repository.checkExpiredTimedBlocks()
+            _isRefreshing.value = true
+            repository.initializeAndScan()
+            _isRefreshing.value = false
         }
         // Only updates the isolated countdown clock flow — NEVER triggers root UI recomposition!
         viewModelScope.launch(Dispatchers.Default) {
@@ -280,17 +285,24 @@ class NetShieldViewModel(
         }
     }
 
+    private fun currentLang(): AppLanguage = uiState.value.settings.language
+
+    private fun msg(lang: AppLanguage, ar: String, en: String): String =
+        if (lang == AppLanguage.ARABIC) ar else en
+
     fun switchMode(mode: AppMode) {
         viewModelScope.launch {
+            val lang = currentLang()
             repository.switchMode(mode)
-            _snackbarEvents.tryEmit("تم التبديل إلى ${mode.labelAr}")
+            _snackbarEvents.tryEmit(msg(lang, "تم التبديل إلى ${mode.labelAr}", "Switched to ${mode.labelEn}"))
         }
     }
 
     fun setDesignStyle(style: AppDesignStyle) {
         viewModelScope.launch {
+            val lang = currentLang()
             repository.setDesignStyle(style)
-            _snackbarEvents.tryEmit("تم تطبيق تصميم ${style.labelAr}")
+            _snackbarEvents.tryEmit(msg(lang, "تم تطبيق تصميم ${style.labelAr}", "Applied ${style.labelEn} design"))
         }
     }
 
@@ -306,10 +318,25 @@ class NetShieldViewModel(
         }
     }
 
+    fun setLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            repository.setLanguage(language)
+            _snackbarEvents.tryEmit(
+                if (language == AppLanguage.ARABIC) "تم التبديل إلى العربية" else "Switched to English"
+            )
+        }
+    }
+
+    fun detectGatewayIp(): String? = repository.detectWifiGatewayIp()
+
     fun saveSettings(settings: ConnectionSettings) {
         viewModelScope.launch {
+            _isRefreshing.value = true
             repository.saveSettings(settings)
-            _snackbarEvents.tryEmit("تم حفظ الإعدادات بشكل مشفّر محلياً")
+            _isRefreshing.value = false
+            _snackbarEvents.tryEmit(
+                msg(settings.language, "تم حفظ الإعدادات وتحديث الاتصال", "Settings saved and connection refreshed")
+            )
         }
     }
 
@@ -359,8 +386,9 @@ class NetShieldViewModel(
 
     fun updateDeviceProfile(mac: String, customName: String, type: DeviceType) {
         viewModelScope.launch {
+            val lang = currentLang()
             repository.updateDeviceProfile(mac, customName, type)
-            _snackbarEvents.tryEmit("تم تحديث بيانات الجهاز")
+            _snackbarEvents.tryEmit(msg(lang, "تم تحديث بيانات الجهاز", "Device profile updated"))
         }
     }
 
@@ -382,8 +410,11 @@ class NetShieldViewModel(
 
     fun blockDevicePeriod(mac: String, startEpochMs: Long, endEpochMs: Long) {
         viewModelScope.launch {
+            val lang = currentLang()
             if (endEpochMs <= startEpochMs) {
-                _snackbarEvents.tryEmit("وقت نهاية الفصل يجب أن يكون بعد وقت البداية")
+                _snackbarEvents.tryEmit(
+                    msg(lang, "وقت نهاية الفصل يجب أن يكون بعد وقت البداية", "End time must be after start time")
+                )
                 return@launch
             }
             val msg = repository.setDeviceBlocked(mac, AccessStatus.BLOCKED_PERIOD, startEpochMs, endEpochMs)
@@ -407,12 +438,13 @@ class NetShieldViewModel(
 
     fun addSchedule(mac: String, daysMask: Int, startMinutes: Int, endMinutes: Int, label: String) {
         viewModelScope.launch {
+            val lang = currentLang()
             if (daysMask == 0) {
-                _snackbarEvents.tryEmit("اختر يوماً واحداً على الأقل")
+                _snackbarEvents.tryEmit(msg(lang, "اختر يوماً واحداً على الأقل", "Select at least one day"))
                 return@launch
             }
             repository.addSchedule(mac, daysMask, startMinutes, endMinutes, label)
-            _snackbarEvents.tryEmit("تمت إضافة موعد التشغيل بنجاح")
+            _snackbarEvents.tryEmit(msg(lang, "تمت إضافة موعد التشغيل بنجاح", "Access schedule added"))
         }
     }
 
@@ -424,8 +456,9 @@ class NetShieldViewModel(
 
     fun deleteSchedule(id: Long) {
         viewModelScope.launch {
+            val lang = currentLang()
             repository.deleteSchedule(id)
-            _snackbarEvents.tryEmit("تم حذف الموعد")
+            _snackbarEvents.tryEmit(msg(lang, "تم حذف الموعد", "Schedule deleted"))
         }
     }
 
@@ -459,11 +492,8 @@ class NetShieldViewModel(
 
     fun pauseAllActiveDevices() {
         viewModelScope.launch {
-            val count = repository.pauseAllActiveDevices()
-            _snackbarEvents.tryEmit(
-                if (count > 0) "تم فصل $count أجهزة مؤقتاً لمدة 30 دقيقة"
-                else "لا توجد أجهزة متصلة حالياً"
-            )
+            val resultMsg = repository.pauseAllActiveDevices()
+            _snackbarEvents.tryEmit(resultMsg)
         }
     }
 

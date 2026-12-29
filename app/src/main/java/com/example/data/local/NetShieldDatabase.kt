@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase
         NetworkHistoryEntity::class,
         AlertEventEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class NetShieldDatabase : RoomDatabase() {

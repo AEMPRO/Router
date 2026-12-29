@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.AppDesignStyle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.AppThemeMode
 import com.example.data.model.BreezeAccent
@@ -32,6 +33,7 @@ class SecurePrefsStore(private val context: Context) {
 
     private object Keys {
         val MODE = stringPreferencesKey("mode")
+        val USER_SELECTED_MODE = booleanPreferencesKey("user_selected_mode")
         val ROUTER_HOST = stringPreferencesKey("router_host")
         val ROUTER_USER = stringPreferencesKey("router_username")
         val DNS_PROVIDER = stringPreferencesKey("dns_provider")
@@ -42,6 +44,7 @@ class SecurePrefsStore(private val context: Context) {
         val DESIGN_STYLE = stringPreferencesKey("design_style")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val BREEZE_ACCENT = stringPreferencesKey("breeze_accent")
+        val LANGUAGE = stringPreferencesKey("app_language")
         val SECRET_VERSION = stringPreferencesKey("secret_version")
     }
 
@@ -50,8 +53,12 @@ class SecurePrefsStore(private val context: Context) {
     private var cachedSecretKey: SecretKey? = null
 
     val settingsFlow: Flow<ConnectionSettings> = context.netShieldDataStore.data.map { prefs ->
-        val mode = prefs[Keys.MODE]?.let { runCatching { AppMode.valueOf(it) }.getOrNull() }
-            ?: AppMode.PREVIEW
+        val userExplicit = prefs[Keys.USER_SELECTED_MODE] ?: false
+        val mode = if (userExplicit) {
+            prefs[Keys.MODE]?.let { runCatching { AppMode.valueOf(it) }.getOrNull() } ?: AppMode.LIVE
+        } else {
+            AppMode.LIVE
+        }
         val dnsProvider =
             prefs[Keys.DNS_PROVIDER]?.let { runCatching { DnsProvider.valueOf(it) }.getOrNull() }
                 ?: DnsProvider.NONE
@@ -64,6 +71,9 @@ class SecurePrefsStore(private val context: Context) {
         val breezeAccent = prefs[Keys.BREEZE_ACCENT]
             ?.let { runCatching { BreezeAccent.valueOf(it) }.getOrNull() }
             ?: BreezeAccent.ORANGE
+        val language = prefs[Keys.LANGUAGE]
+            ?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() }
+            ?: AppLanguage.ARABIC
         ConnectionSettings(
             mode = mode,
             routerHost = prefs[Keys.ROUTER_HOST] ?: "192.168.1.1",
@@ -79,6 +89,7 @@ class SecurePrefsStore(private val context: Context) {
             designStyle = designStyle,
             themeMode = themeMode,
             breezeAccent = breezeAccent,
+            language = language,
         )
     }
 
@@ -90,6 +101,7 @@ class SecurePrefsStore(private val context: Context) {
         encryptSecret(KEY_ADGUARD_PASSWORD, settings.adGuardPassword)
         context.netShieldDataStore.edit { prefs ->
             prefs[Keys.MODE] = settings.mode.name
+            prefs[Keys.USER_SELECTED_MODE] = true
             prefs[Keys.ROUTER_HOST] = settings.routerHost.trim().ifBlank { "192.168.1.1" }
             prefs[Keys.ROUTER_USER] = settings.routerUsername.trim().ifBlank { "admin" }
             prefs[Keys.DNS_PROVIDER] = settings.dnsProvider.name
@@ -100,6 +112,7 @@ class SecurePrefsStore(private val context: Context) {
             prefs[Keys.DESIGN_STYLE] = settings.designStyle.name
             prefs[Keys.THEME_MODE] = settings.themeMode.name
             prefs[Keys.BREEZE_ACCENT] = settings.breezeAccent.name
+            prefs[Keys.LANGUAGE] = settings.language.name
             // Bump version token so settingsFlow re-emits when only a secret changes
             prefs[Keys.SECRET_VERSION] = System.currentTimeMillis().toString()
         }
@@ -108,6 +121,15 @@ class SecurePrefsStore(private val context: Context) {
     suspend fun setMode(mode: AppMode) {
         context.netShieldDataStore.edit { prefs ->
             prefs[Keys.MODE] = mode.name
+            prefs[Keys.USER_SELECTED_MODE] = true
+        }
+    }
+
+    suspend fun setRouterHost(host: String) {
+        val clean = host.trim()
+        if (clean.isBlank()) return
+        context.netShieldDataStore.edit { prefs ->
+            prefs[Keys.ROUTER_HOST] = clean
         }
     }
 
@@ -126,6 +148,12 @@ class SecurePrefsStore(private val context: Context) {
     suspend fun setBreezeAccent(accent: BreezeAccent) {
         context.netShieldDataStore.edit { prefs ->
             prefs[Keys.BREEZE_ACCENT] = accent.name
+        }
+    }
+
+    suspend fun setLanguage(language: AppLanguage) {
+        context.netShieldDataStore.edit { prefs ->
+            prefs[Keys.LANGUAGE] = language.name
         }
     }
 

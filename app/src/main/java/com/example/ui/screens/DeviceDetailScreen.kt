@@ -79,12 +79,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.model.AccessStatus
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.AppUsageItem
 import com.example.data.model.DeviceType
@@ -138,14 +137,17 @@ fun DeviceDetailScreen(
     onSimulateUsage: (Double) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     if (device == null) {
         Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = strings.back)
             }
             EmptyStateView(
-                title = "الجهاز غير متوفر",
-                subtitle = "ارجع لقائمة الأجهزة واختر جهازاً آخر.",
+                title = strings.detailNotFound,
+                subtitle = if (isAr) "ارجع لقائمة الأجهزة واختر جهازاً آخر." else "Return to devices list and choose another device.",
             )
         }
         return
@@ -155,11 +157,11 @@ fun DeviceDetailScreen(
     val accent = deviceStatusColor(device)
     val container = deviceStatusContainer(device)
 
-    val tabs = remember {
+    val tabs = remember(lang) {
         listOf(
-            "التطبيقات" to Icons.Rounded.Apps,
-            "المواعيد" to Icons.Rounded.Schedule,
-            "الحصة" to Icons.Rounded.DataUsage,
+            (if (isAr) "التطبيقات" else "Apps") to Icons.Rounded.Apps,
+            strings.navSchedules to Icons.Rounded.Schedule,
+            (if (isAr) "الحصة" else "Quotas") to Icons.Rounded.DataUsage,
         )
     }
     val tabPagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
@@ -192,7 +194,7 @@ fun DeviceDetailScreen(
                 IconButton(onClick = onBack, modifier = Modifier.testTag("device_detail_back")) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.cd_back),
+                        contentDescription = strings.back,
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }
@@ -221,7 +223,7 @@ fun DeviceDetailScreen(
                 ) {
                     Icon(
                         imageVector = if (isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = if (isDark) "الوضع النهاري" else "الوضع الليلي",
+                        contentDescription = strings.toggleThemeCd,
                         tint = MaterialTheme.colorScheme.secondary,
                     )
                 }
@@ -231,7 +233,7 @@ fun DeviceDetailScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Edit,
-                        contentDescription = "تعديل اسم ونوع الجهاز",
+                        contentDescription = strings.detailEditDialogTitle,
                         tint = MaterialTheme.colorScheme.secondary,
                     )
                 }
@@ -266,13 +268,13 @@ fun DeviceDetailScreen(
                     DeviceTypeBadge(deviceType = device.deviceType, accentColor = accent, size = 50.dp)
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         StatusPill(
-                            text = device.accessStatus.labelAr,
+                            text = device.accessStatus.label(lang),
                             color = accent,
                             containerColor = container,
                             icon = deviceStatusIcon(device.accessStatus),
                         )
                         Text(
-                            text = "IP: ${device.ipAddress}  •  ${device.band.labelAr}",
+                            text = "IP: ${device.ipAddress}  •  ${device.band.label(lang)}",
                             style = MonoCodeSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -301,7 +303,11 @@ fun DeviceDetailScreen(
                         ) {
                             Icon(Icons.Rounded.Lock, contentDescription = null, tint = statusColors.danger, modifier = Modifier.size(18.dp))
                             Text(
-                                text = "مقفول تلقائياً لتجاوز 100% من الحصة ال${device.lockedReasonPeriod?.labelAr ?: "محددة"} حتى تعيد تشغيله أو تزيد الحصة.",
+                                text = if (isAr) {
+                                    "مقفول تلقائياً لتجاوز 100% من الحصة ال${device.lockedReasonPeriod?.labelAr ?: "محددة"} حتى تعيد تشغيله أو تزيد الحصة."
+                                } else {
+                                    "Auto-locked after exceeding 100% of the ${device.lockedReasonPeriod?.labelEn ?: "configured"} quota until you restore or raise it."
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -314,7 +320,6 @@ fun DeviceDetailScreen(
                     CountdownTimerText(
                         blockUntilEpochMs = device.blockUntilEpochMs,
                         nowFlow = countdownNowMs,
-                        prefix = "متبقي على عودة الإنترنت: ",
                     )
                 }
 
@@ -330,12 +335,12 @@ fun DeviceDetailScreen(
                             shape = RoundedCornerShape(tokens.buttonCornerRadius),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (tokens.isWireframe) MaterialTheme.colorScheme.primary else statusColors.safe,
-                                contentColor = if (tokens.isWireframe) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         ) {
                             Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("إعادة تشغيل الإنترنت", fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(strings.devicesRestoreNet, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     } else {
                         Button(
@@ -349,7 +354,7 @@ fun DeviceDetailScreen(
                         ) {
                             Icon(Icons.Rounded.Block, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("فصل الإنترنت", fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(strings.blockNow, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
@@ -389,7 +394,7 @@ fun DeviceDetailScreen(
                                 RadialUsageGauge(
                                     usedMb = periodUsage,
                                     quotaMb = periodQuota,
-                                    label = "استهلاك ${selectedPeriod.labelAr}",
+                                    label = selectedPeriod.label(lang),
                                     size = 132.dp,
                                 )
                                 Column(
@@ -397,20 +402,20 @@ fun DeviceDetailScreen(
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Text(
-                                        text = "مدة الاستخدام خلال الفترة",
+                                        text = if (isAr) "مدة الاستخدام خلال الفترة" else "Active Usage Time",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Text(
-                                        text = Formatters.formatDurationMinutes(periodDuration),
+                                        text = Formatters.formatDurationMinutes(periodDuration, lang),
                                         style = MonoMetricMedium.copy(fontSize = MonoMetricMedium.fontSize * 1.25f),
                                         color = MaterialTheme.colorScheme.secondary,
                                     )
                                     Text(
                                         text = if (dnsProvider == DnsProvider.NONE) {
-                                            "تفاصيل التطبيقات عبر وضع المعاينة"
+                                            if (isAr) "تفاصيل التطبيقات عبر وضع المعاينة" else "App details via preview mode"
                                         } else {
-                                            "مربوط بخدمة ${dnsProvider.labelAr}"
+                                            "DNS: ${dnsProvider.label(lang)}"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -429,7 +434,7 @@ fun DeviceDetailScreen(
                         item {
                             GlowCard {
                                 Text(
-                                    text = "توزيع الاستهلاك حسب التطبيق",
+                                    text = strings.analyticsTopApps,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
@@ -442,7 +447,7 @@ fun DeviceDetailScreen(
                     // Per-app blocking switches
                     item {
                         Text(
-                            text = "حظر تطبيقات معينة",
+                            text = strings.detailAppsTitle,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -469,9 +474,10 @@ fun DeviceDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "مواعيد تشغيل الإنترنت اليومية",
+                                text = strings.detailSchedulesTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.weight(1f),
                             )
                             Button(
                                 onClick = { showAddScheduleDialog = true },
@@ -480,7 +486,7 @@ fun DeviceDetailScreen(
                             ) {
                                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("إضافة موعد")
+                                Text(strings.add)
                             }
                         }
                     }
@@ -488,8 +494,8 @@ fun DeviceDetailScreen(
                     if (device.schedules.isEmpty()) {
                         item {
                             EmptyStateView(
-                                title = "لا توجد مواعيد محددة",
-                                subtitle = "الإنترنت متاح طوال اليوم. أضف موعداً لتحديد ساعات تشغيل الإنترنت لهذا الجهاز.",
+                                title = strings.detailNoSchedules,
+                                subtitle = if (isAr) "الإنترنت متاح طوال اليوم. أضف موعداً لتحديد ساعات تشغيل الإنترنت لهذا الجهاز." else "Add a schedule to restrict when this device can access the network.",
                                 icon = Icons.Rounded.Schedule,
                             )
                         }
@@ -513,12 +519,12 @@ fun DeviceDetailScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "حصص البيانات (80% تنبيه • 100% فصل)",
+                                    text = strings.detailQuotasTitle,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
                                 Text(
-                                    text = "عند تجاوز 100% يُفصل الجهاز ولا يعود إلا يدوياً منك.",
+                                    text = if (isAr) "عند تجاوز 100% يُفصل الجهاز ولا يعود إلا يدوياً منك." else "Alerts at 80% and auto-locks at 100%.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -528,14 +534,14 @@ fun DeviceDetailScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.testTag("edit_quotas_button"),
                             ) {
-                                Text("تعديل")
+                                Text(strings.edit)
                             }
                         }
                     }
 
                     item {
                         QuotaCard(
-                            title = "الحصة اليومية",
+                            title = strings.detailDailyLimitGb,
                             usedMb = device.dailyUsedMb,
                             quotaMb = device.dailyQuotaMb,
                             onAdd500 = { onIncreaseQuota(QuotaPeriodType.DAILY, 512.0) },
@@ -545,7 +551,7 @@ fun DeviceDetailScreen(
                     }
                     item {
                         QuotaCard(
-                            title = "الحصة الأسبوعية",
+                            title = strings.detailWeeklyLimitGb,
                             usedMb = device.weeklyUsedMb,
                             quotaMb = device.weeklyQuotaMb,
                             onAdd500 = { onIncreaseQuota(QuotaPeriodType.WEEKLY, 1024.0) },
@@ -557,7 +563,7 @@ fun DeviceDetailScreen(
                     }
                     item {
                         QuotaCard(
-                            title = "الحصة الشهرية",
+                            title = strings.detailMonthlyLimitGb,
                             usedMb = device.monthlyUsedMb,
                             quotaMb = device.monthlyQuotaMb,
                             onAdd500 = { onIncreaseQuota(QuotaPeriodType.MONTHLY, 5120.0) },
@@ -581,14 +587,14 @@ fun DeviceDetailScreen(
                                 ) {
                                     Icon(Icons.Rounded.Speed, contentDescription = null, tint = statusColors.cyan)
                                     Text(
-                                        text = "محاكاة استهلاك (وضع المعاينة)",
+                                        text = if (isAr) "محاكاة استهلاك (وضع المعاينة)" else "Usage Simulator (Preview)",
                                         style = MaterialTheme.typography.titleSmall,
                                         color = statusColors.cyan,
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "جرّب إضافة استهلاك وهمي لاختبار تنبيه 80% والفصل التلقائي عند 100%.",
+                                    text = if (isAr) "جرّب إضافة استهلاك وهمي لاختبار تنبيه 80% والفصل التلقائي عند 100%." else "Add simulated traffic to test 80% warning and 100% auto-lock.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -681,6 +687,9 @@ private fun AppControlRow(
 ) {
     val statusColors = NetShieldThemeExt.status
     val tokens = NetShieldThemeExt.tokens
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val appLabel = item.app.label(lang)
     val tileShape = RoundedCornerShape(if (tokens.isWireframe) tokens.iconTileCornerRadius else 12.dp)
     GlowCard(
         borderColor = if (item.isBlocked) statusColors.danger.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outline,
@@ -708,7 +717,7 @@ private fun AppControlRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = item.app.labelAr.take(1),
+                    text = appLabel.take(1),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (tokens.isWireframe) MaterialTheme.colorScheme.onSurface else item.app.color,
                     fontWeight = FontWeight.Bold,
@@ -716,19 +725,19 @@ private fun AppControlRow(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = item.app.labelAr,
+                    text = appLabel,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "${Formatters.formatData(item.usedMb(period))} • ${Formatters.formatDurationMinutes(item.durationMin(period))}",
+                    text = "${Formatters.formatData(item.usedMb(period))} • ${Formatters.formatDurationMinutes(item.durationMin(period), lang)}",
                     style = tokens.codeSmallStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = if (item.isBlocked) "محظور" else "مسموح",
+                    text = if (item.isBlocked) strings.wfDetailAppBlocked else strings.wfDetailAppAllowed,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (item.isBlocked) statusColors.danger else statusColors.safe,
                     fontWeight = FontWeight.Bold,
@@ -765,6 +774,8 @@ private fun ScheduleRuleCard(
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     GlowCard(cornerRadius = 16.dp) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -778,12 +789,12 @@ private fun ScheduleRuleCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "${Formatters.formatClockMinutes(rule.startMinutes)}  —  ${Formatters.formatClockMinutes(rule.endMinutes)}",
+                    text = "${Formatters.formatClockMinutes(rule.startMinutes, lang)}  —  ${Formatters.formatClockMinutes(rule.endMinutes, lang)}",
                     style = MonoCodeSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.secondary,
                 )
                 Text(
-                    text = Formatters.formatDaysMask(rule.daysMask),
+                    text = Formatters.formatDaysMask(rule.daysMask, lang),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -796,7 +807,7 @@ private fun ScheduleRuleCard(
                 IconButton(onClick = onDelete) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "حذف الموعد",
+                        contentDescription = strings.delete,
                         tint = NetShieldThemeExt.status.danger,
                     )
                 }
@@ -817,6 +828,7 @@ private fun QuotaCard(
     quickLabelB: String = "+1 GB",
 ) {
     val statusColors = NetShieldThemeExt.status
+    val strings = NetShieldThemeExt.strings
     GlowCard(cornerRadius = 18.dp) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -829,7 +841,7 @@ private fun QuotaCard(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = quotaMb?.let { Formatters.formatData(it) } ?: "غير محددة",
+                text = quotaMb?.let { Formatters.formatData(it) } ?: strings.unlimited,
                 style = MonoCodeSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -839,7 +851,7 @@ private fun QuotaCard(
             QuotaProgressBar(usedMb = usedMb, quotaMb = quotaMb)
         } else {
             Text(
-                text = "المستهلك حالياً: ${Formatters.formatData(usedMb)}",
+                text = Formatters.formatData(usedMb),
                 style = MonoCodeSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -874,7 +886,7 @@ private fun QuotaCard(
             ) {
                 Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = statusColors.warning, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(2.dp))
-                Text("تصفير", style = MaterialTheme.typography.labelMedium, color = statusColors.warning, maxLines = 1, softWrap = false)
+                Text(strings.reset, style = MaterialTheme.typography.labelMedium, color = statusColors.warning, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -888,23 +900,25 @@ private fun EditDeviceProfileDialog(
     onDismiss: () -> Unit,
     onSave: (String, DeviceType) -> Unit,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var name by remember { mutableStateOf(initialName) }
     var type by remember { mutableStateOf(initialType) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("تعديل بيانات الجهاز") },
+        title = { Text(strings.detailEditDialogTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("الاسم المخصّص") },
+                    label = { Text(strings.detailCustomNameLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text("نوع الجهاز:", style = MaterialTheme.typography.labelLarge)
+                Text(strings.detailDeviceTypeLabel, style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -913,7 +927,7 @@ private fun EditDeviceProfileDialog(
                         FilterChip(
                             selected = type == t,
                             onClick = { type = t },
-                            label = { Text(t.labelAr) },
+                            label = { Text(t.label(lang)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.secondary,
@@ -924,10 +938,10 @@ private fun EditDeviceProfileDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(name.ifBlank { initialName }, type) }) { Text("حفظ") }
+            Button(onClick = { onSave(name.ifBlank { initialName }, type) }) { Text(strings.save) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text(strings.cancel) }
         },
     )
 }
@@ -938,7 +952,9 @@ private fun AddScheduleDialog(
     onDismiss: () -> Unit,
     onSave: (Int, Int, Int, String) -> Unit,
 ) {
-    var label by remember { mutableStateOf("وقت تشغيل يومي") }
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    var label by remember(lang) { mutableStateOf(strings.detailScheduleDefaultLabel) }
     var daysMask by remember { mutableIntStateOf(0b1111111) }
     var startHour by remember { mutableIntStateOf(14) }
     var endHour by remember { mutableIntStateOf(22) }
@@ -946,23 +962,23 @@ private fun AddScheduleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("إضافة موعد تشغيل جديد") },
+        title = { Text(strings.detailAddScheduleTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("اسم الموعد") },
+                    label = { Text(strings.detailScheduleNameLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text("أيام الأسبوع:", style = MaterialTheme.typography.labelLarge)
+                Text(strings.detailWeekdaysLabel, style = MaterialTheme.typography.labelLarge)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Formatters.dayLabelsShort.forEachIndexed { idx, day ->
+                    Formatters.dayLabelsShort(lang).forEachIndexed { idx, day ->
                         val selected = (daysMask and (1 shl idx)) != 0
                         FilterChip(
                             selected = selected,
@@ -979,14 +995,14 @@ private fun AddScheduleDialog(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TimeStepperRow(
-                        label = "من الساعة",
-                        formattedTime = Formatters.formatClockMinutes(startHour * 60),
+                        label = strings.detailFromTime,
+                        formattedTime = Formatters.formatClockMinutes(startHour * 60, lang),
                         onMinus = { startHour = (startHour + 23) % 24 },
                         onPlus = { startHour = (startHour + 1) % 24 },
                     )
                     TimeStepperRow(
-                        label = "إلى الساعة",
-                        formattedTime = Formatters.formatClockMinutes(endHour * 60),
+                        label = strings.detailToTime,
+                        formattedTime = Formatters.formatClockMinutes(endHour * 60, lang),
                         onMinus = { endHour = (endHour + 23) % 24 },
                         onPlus = { endHour = (endHour + 1) % 24 },
                     )
@@ -994,10 +1010,10 @@ private fun AddScheduleDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(daysMask, startHour * 60, endHour * 60, label) }) { Text("إضافة") }
+            Button(onClick = { onSave(daysMask, startHour * 60, endHour * 60, label) }) { Text(strings.add) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text(strings.cancel) }
         },
     )
 }
@@ -1038,6 +1054,7 @@ private fun EditQuotasDialog(
     onDismiss: () -> Unit,
     onSave: (Double?, Double?, Double?) -> Unit,
 ) {
+    val strings = NetShieldThemeExt.strings
     var dailyGb by remember { mutableStateOf(dailyMb?.let { (it / 1024.0).toString().take(5) }.orEmpty()) }
     var weeklyGb by remember { mutableStateOf(weeklyMb?.let { (it / 1024.0).toString().take(5) }.orEmpty()) }
     var monthlyGb by remember { mutableStateOf(monthlyMb?.let { (it / 1024.0).toString().take(5) }.orEmpty()) }
@@ -1045,32 +1062,32 @@ private fun EditQuotasDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("ضبط حصص البيانات (بالجيجابايت)") },
+        title = { Text(strings.detailEditQuotasDialogTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "اترك الحقل فارغاً لإلغاء الحصة. التنبيه عند 80% والفصل التلقائي عند 100%.",
+                    text = strings.detailLeaveBlankUnlimited,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = dailyGb,
                     onValueChange = { dailyGb = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("الحصة اليومية (GB)") },
+                    label = { Text(strings.detailDailyLimitGb) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = weeklyGb,
                     onValueChange = { weeklyGb = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("الحصة الأسبوعية (GB)") },
+                    label = { Text(strings.detailWeeklyLimitGb) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = monthlyGb,
                     onValueChange = { monthlyGb = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text("الحصة الشهرية (GB)") },
+                    label = { Text(strings.detailMonthlyLimitGb) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1084,10 +1101,10 @@ private fun EditQuotasDialog(
                     val m = monthlyGb.toDoubleOrNull()?.let { it * 1024.0 }
                     onSave(d, w, m)
                 }
-            ) { Text("حفظ") }
+            ) { Text(strings.save) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = onDismiss) { Text(strings.cancel) }
         },
     )
 }

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AppDesignStyle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppThemeMode
 import com.example.data.model.BreezeAccent
 
@@ -363,6 +364,8 @@ data class NetShieldDesignTokens(
 
 val LocalStatusColors = staticCompositionLocalOf { NetShieldStatusColors() }
 val LocalDesignTokens = staticCompositionLocalOf { NetShieldDesignTokens() }
+val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.ARABIC }
+val LocalAppStrings = staticCompositionLocalOf<AppStrings> { ArabicStrings }
 
 val NetShieldShapes = Shapes(
     small = RoundedCornerShape(10.dp),
@@ -390,6 +393,7 @@ fun NetShieldTheme(
     designStyle: AppDesignStyle = AppDesignStyle.DEFAULT,
     themeMode: AppThemeMode = AppThemeMode.DARK,
     breezeAccent: BreezeAccent = BreezeAccent.ORANGE,
+    language: AppLanguage = AppLanguage.ARABIC,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -480,7 +484,7 @@ fun NetShieldTheme(
         }
     }
 
-    val designTokens = remember(designStyle, effectiveDark) {
+    val designTokens = remember(designStyle, effectiveDark, language) {
         when (designStyle) {
             AppDesignStyle.DEFAULT -> if (effectiveDark) {
                 NetShieldDesignTokens()
@@ -523,8 +527,8 @@ fun NetShieldTheme(
                         WfLightBackground.copy(alpha = 0.96f),
                     )
                 },
-                metricMediumStyle = WireframeMetricMedium,
-                codeSmallStyle = WireframeCodeSmall,
+                metricMediumStyle = wireframeMetricMedium(language),
+                codeSmallStyle = wireframeCodeSmall(language),
             )
             AppDesignStyle.BREEZE -> NetShieldDesignTokens(
                 style = AppDesignStyle.BREEZE,
@@ -543,10 +547,12 @@ fun NetShieldTheme(
         }
     }
 
-    val typography = when (designStyle) {
-        AppDesignStyle.DEFAULT -> NetShieldTypography
-        AppDesignStyle.WIREFRAME -> WireframeTypography
-        AppDesignStyle.BREEZE -> BreezeTypography
+    val typography = remember(designStyle, language) {
+        when (designStyle) {
+            AppDesignStyle.DEFAULT -> netShieldTypography(language)
+            AppDesignStyle.WIREFRAME -> wireframeTypography(language)
+            AppDesignStyle.BREEZE -> breezeTypography(language)
+        }
     }
 
     val shapes = when (designStyle) {
@@ -555,10 +561,15 @@ fun NetShieldTheme(
         AppDesignStyle.BREEZE -> BreezeShapes
     }
 
+    val layoutDirection = if (language == AppLanguage.ARABIC) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val appStrings = remember(language) { appStringsFor(language) }
+
     CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalLayoutDirection provides layoutDirection,
         LocalStatusColors provides statusColors,
         LocalDesignTokens provides designTokens,
+        LocalAppLanguage provides language,
+        LocalAppStrings provides appStrings,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
@@ -575,4 +586,10 @@ object NetShieldThemeExt {
 
     val tokens: NetShieldDesignTokens
         @Composable get() = LocalDesignTokens.current
+
+    val language: AppLanguage
+        @Composable get() = LocalAppLanguage.current
+
+    val strings: AppStrings
+        @Composable get() = LocalAppStrings.current
 }

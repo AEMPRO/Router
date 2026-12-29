@@ -38,12 +38,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.data.model.ConnectionBand
+import com.example.data.model.AppLanguage
 import com.example.data.model.DeviceType
 import com.example.data.model.DeviceUiModel
 import com.example.data.model.Formatters
 import com.example.data.model.TrackedApp
 import com.example.data.model.UsagePeriod
+import com.example.ui.theme.NetShieldThemeExt
 
 @Composable
 fun BreezeDeviceDetailScreen(
@@ -58,12 +59,16 @@ fun BreezeDeviceDetailScreen(
     onToggleAppBlock: (TrackedApp, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
+
     if (device == null) {
         Box(
             modifier = modifier.fillMaxSize().padding(24.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Device not found", style = BreezeBodyMd, color = palette.ink2)
+            Text(strings.detailNotFound, style = BreezeBodyMd, color = palette.ink2)
         }
         return
     }
@@ -72,11 +77,7 @@ fun BreezeDeviceDetailScreen(
     var showEditDialog by remember { mutableStateOf(false) }
     var showQuotaDialog by remember { mutableStateOf(false) }
 
-    val bandEn = when (device.band) {
-        ConnectionBand.WIFI_5G -> "5 GHz"
-        ConnectionBand.WIFI_24G -> "2.4 GHz"
-        ConnectionBand.LAN -> "Ethernet"
-    }
+    val bandLabel = device.band.label(lang)
     val dailyUsed = device.usedMb(UsagePeriod.DAILY)
     val dailyQuota = device.quotaMb(UsagePeriod.DAILY)
     val ringFraction = if (dailyQuota != null && dailyQuota > 0.0) {
@@ -86,9 +87,17 @@ fun BreezeDeviceDetailScreen(
     }
     val exceeded = dailyQuota != null && dailyUsed >= dailyQuota
     val ringSubtext = when {
-        exceeded -> "Exceeded ${Formatters.formatData(dailyQuota!!)} daily quota"
-        dailyQuota != null -> "${(ringFraction * 100).toInt()}% of ${Formatters.formatData(dailyQuota)} quota"
-        else -> "Unlimited daily quota"
+        exceeded -> if (isAr) {
+            "تجاوز حد ${Formatters.formatData(dailyQuota!!)}"
+        } else {
+            "Exceeded ${Formatters.formatData(dailyQuota!!)} daily quota"
+        }
+        dailyQuota != null -> if (isAr) {
+            "${(ringFraction * 100).toInt()}% من ${Formatters.formatData(dailyQuota)}"
+        } else {
+            "${(ringFraction * 100).toInt()}% of ${Formatters.formatData(dailyQuota)} quota"
+        }
+        else -> strings.unlimited
     }
 
     val topApps = remember(device) {
@@ -127,7 +136,11 @@ fun BreezeDeviceDetailScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "Connected via $bandEn · ZTE ZXHN H188A V1.0",
+                            text = if (isAr) {
+                                "متصل عبر $bandLabel · ZTE ZXHN H188A V1.0"
+                            } else {
+                                "Connected via $bandLabel · ZTE ZXHN H188A V1.0"
+                            },
                             style = BreezeLabelMd,
                             color = palette.ink2,
                         )
@@ -135,7 +148,7 @@ fun BreezeDeviceDetailScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         BreezeCircleIconButton(
                             icon = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = "Save device",
+                            contentDescription = if (isAr) "حفظ في المفضلة" else "Save device",
                             onClick = { isFavorite = !isFavorite },
                             palette = palette,
                             surfaceColor = palette.surface2,
@@ -145,7 +158,7 @@ fun BreezeDeviceDetailScreen(
                         )
                         BreezeCircleIconButton(
                             icon = Icons.Outlined.Edit,
-                            contentDescription = "Edit profile",
+                            contentDescription = strings.bzDetailEditProfile,
                             onClick = { showEditDialog = true },
                             palette = palette,
                             surfaceColor = palette.surface2,
@@ -161,7 +174,7 @@ fun BreezeDeviceDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     BreezePillButton(
-                        text = if (device.isBlocked) "Restore" else "Pause",
+                        text = if (device.isBlocked) strings.restore else strings.wfPause,
                         onClick = { if (device.isBlocked) onRestore() else onBlockTimed(30) },
                         palette = palette,
                         leadingIcon = if (device.isBlocked) Icons.Outlined.PlayCircle else Icons.Outlined.PauseCircle,
@@ -171,7 +184,7 @@ fun BreezeDeviceDetailScreen(
                         tag = "breeze_detail_pause_btn",
                     )
                     BreezePillButton(
-                        text = "Schedule",
+                        text = strings.navSchedules,
                         onClick = onNavigateToSchedules,
                         palette = palette,
                         leadingIcon = Icons.Outlined.Schedule,
@@ -180,7 +193,7 @@ fun BreezeDeviceDetailScreen(
                         modifier = Modifier.weight(1f),
                     )
                     BreezePillButton(
-                        text = "Quota",
+                        text = strings.bzQuotaLabel,
                         onClick = { showQuotaDialog = true },
                         palette = palette,
                         leadingIcon = Icons.Outlined.DataUsage,
@@ -206,7 +219,7 @@ fun BreezeDeviceDetailScreen(
                             style = BreezeTitleLg,
                             color = palette.primaryText,
                         )
-                        Text("Today", style = BreezeLabelSm, color = palette.ink2)
+                        Text(strings.wfTodayLabel, style = BreezeLabelSm, color = palette.ink2)
                     }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -217,7 +230,7 @@ fun BreezeDeviceDetailScreen(
                             style = BreezeTitleLg,
                             color = palette.ink,
                         )
-                        Text("Weekly", style = BreezeLabelSm, color = palette.ink2)
+                        Text(UsagePeriod.WEEKLY.label(lang), style = BreezeLabelSm, color = palette.ink2)
                     }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -228,7 +241,7 @@ fun BreezeDeviceDetailScreen(
                             style = BreezeTitleLg,
                             color = palette.ink,
                         )
-                        Text("Monthly", style = BreezeLabelSm, color = palette.ink2)
+                        Text(UsagePeriod.MONTHLY.label(lang), style = BreezeLabelSm, color = palette.ink2)
                     }
                 }
             }
@@ -246,8 +259,8 @@ fun BreezeDeviceDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("App Consumption Breakdown", style = BreezeTitleLg, color = palette.ink)
-                    Text("Today", style = BreezeLabelMd, color = palette.ink2)
+                    Text(strings.wfUsageAppBreakdown, style = BreezeTitleLg, color = palette.ink)
+                    Text(strings.wfTodayLabel, style = BreezeLabelMd, color = palette.ink2)
                 }
 
                 // Centered Circular Gauge Ring
@@ -321,12 +334,12 @@ fun BreezeDeviceDetailScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = appNameEn(item.app),
+                                        text = item.app.label(lang),
                                         style = BreezeBodyMd,
                                         color = palette.ink,
                                     )
                                     Text(
-                                        text = if (item.isBlocked) "Blocked" else "Allowed",
+                                        text = if (item.isBlocked) strings.wfDetailAppBlocked else strings.wfDetailAppAllowed,
                                         style = BreezeLabelSm,
                                         color = if (item.isBlocked) palette.danger else palette.ink2,
                                     )
@@ -355,7 +368,7 @@ fun BreezeDeviceDetailScreen(
                 HorizontalDivider(thickness = 1.dp, color = palette.line)
 
                 BreezePillButton(
-                    text = if (device.isBlocked) "Restore Internet Access" else "Block Device Permanently",
+                    text = if (device.isBlocked) strings.devicesRestoreNet else strings.blockApplyPerm,
                     onClick = { if (device.isBlocked) onRestore() else onBlockPermanent() },
                     palette = palette,
                     variant = if (device.isBlocked) BreezeButtonVariant.PRIMARY else BreezeButtonVariant.SECONDARY,

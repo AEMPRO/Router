@@ -93,4 +93,31 @@ interface NetShieldDao {
 
     @Query("SELECT COUNT(*) FROM devices")
     suspend fun countDevices(): Int
+
+    @Query("DELETE FROM devices WHERE mac = :mac")
+    suspend fun deleteDeviceByMac(mac: String)
+
+    @Query("DELETE FROM devices WHERE mac IN (:macs)")
+    suspend fun deleteDevicesByMacs(macs: List<String>)
+
+    @Query("DELETE FROM device_app_usage WHERE mac = :mac")
+    suspend fun deleteAppUsageByMac(mac: String)
+
+    @Query("DELETE FROM device_app_usage WHERE mac IN (:macs)")
+    suspend fun deleteAppUsageByMacs(macs: List<String>)
+
+    @Query("DELETE FROM access_schedules WHERE mac IN (:macs)")
+    suspend fun deleteSchedulesByMacs(macs: List<String>)
+
+    @Query("UPDATE device_app_usage SET mac = :newMac WHERE mac = :oldMac")
+    suspend fun migrateAppUsageMac(oldMac: String, newMac: String)
+
+    @Query("UPDATE access_schedules SET mac = :newMac WHERE mac = :oldMac")
+    suspend fun migrateSchedulesMac(oldMac: String, newMac: String)
+
+    @Query("DELETE FROM network_history")
+    suspend fun clearAllHistory()
+
+    @Query("DELETE FROM devices")
+    suspend fun clearAllDevices()
 }

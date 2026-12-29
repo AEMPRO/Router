@@ -40,13 +40,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AlertEventUi
+import com.example.data.model.AppLanguage
 import com.example.data.model.ConnectionSettings
 import com.example.data.model.DeviceType
 import com.example.data.model.DeviceUiModel
 import com.example.data.model.DnsProvider
 import com.example.data.model.Formatters
 import com.example.data.model.RouterConnectionStatus
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.TestFeedback
+import java.util.Locale
 
 @Composable
 fun BreezeStatusDialog(
@@ -57,6 +60,10 @@ fun BreezeStatusDialog(
     onRefresh: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
@@ -66,13 +73,21 @@ fun BreezeStatusDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.Router, contentDescription = null, tint = palette.primaryText, modifier = Modifier.size(20.dp))
-                Text("Router Status", style = BreezeTitleLg, color = palette.ink)
+                Text(strings.wfDialogStatusTitle, style = BreezeTitleLg, color = palette.ink)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(status.routerModel, style = BreezeTitleMd, color = palette.ink)
-                Text("5 GHz & 2.4 GHz online · $onlineCount active · $blockedCount blocked", style = BreezeBodyMd, color = palette.ink2)
+                Text(
+                    text = if (isAr) {
+                        "5 GHz و 2.4 GHz متصلان · $onlineCount متصل · $blockedCount مفصول"
+                    } else {
+                        "5 GHz & 2.4 GHz online · $onlineCount active · $blockedCount blocked"
+                    },
+                    style = BreezeBodyMd,
+                    color = palette.ink2,
+                )
                 if (status.message.isNotBlank()) {
                     Text(status.message, style = BreezeLabelMd, color = palette.ink2)
                 }
@@ -80,12 +95,12 @@ fun BreezeStatusDialog(
         },
         confirmButton = {
             TextButton(onClick = { onRefresh(); onDismiss() }) {
-                Text("Scan Network", color = palette.primaryText, style = BreezeLabelLg)
+                Text(strings.bzDialogScanNetwork, color = palette.primaryText, style = BreezeLabelLg)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.close, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )
@@ -98,6 +113,9 @@ fun BreezeAlertsDialog(
     onMarkAllRead: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
@@ -107,20 +125,20 @@ fun BreezeAlertsDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.Notifications, contentDescription = null, tint = palette.primaryText, modifier = Modifier.size(20.dp))
-                Text("Network Alerts", style = BreezeTitleLg, color = palette.ink)
+                Text(strings.wfDialogAlertsTitle, style = BreezeTitleLg, color = palette.ink)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (alerts.isEmpty()) {
-                    Text("No recent alerts.", style = BreezeBodyMd, color = palette.ink2)
+                    Text(strings.wfDialogNoAlerts, style = BreezeBodyMd, color = palette.ink2)
                 } else {
                     alerts.take(5).forEachIndexed { idx, alert ->
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(alert.title, style = BreezeLabelLg, color = palette.ink)
                             Text(alert.message, style = BreezeLabelSm, color = palette.ink2)
                             Text(
-                                Formatters.formatRelativeTime(alert.timestampEpochMs),
+                                Formatters.formatRelativeTime(alert.timestampEpochMs, lang = lang),
                                 style = BreezeLabelSm,
                                 color = palette.ink2,
                             )
@@ -134,12 +152,12 @@ fun BreezeAlertsDialog(
         },
         confirmButton = {
             TextButton(onClick = { onMarkAllRead(); onDismiss() }) {
-                Text("Mark Read", color = palette.primaryText, style = BreezeLabelLg)
+                Text(strings.bzDialogMarkRead, color = palette.primaryText, style = BreezeLabelLg)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.close, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )
@@ -154,6 +172,8 @@ fun <T> BreezeOptionPickerDialog(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val strings = NetShieldThemeExt.strings
+
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
@@ -186,7 +206,7 @@ fun <T> BreezeOptionPickerDialog(
                             if (isSel) {
                                 Icon(
                                     imageVector = Icons.Outlined.Check,
-                                    contentDescription = "Selected",
+                                    contentDescription = strings.selectedCd,
                                     tint = palette.primaryText,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -199,7 +219,7 @@ fun <T> BreezeOptionPickerDialog(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.close, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )
@@ -212,24 +232,26 @@ fun BreezeEditDeviceDialog(
     onDismiss: () -> Unit,
     onSave: (String, DeviceType) -> Unit,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var name by remember { mutableStateOf(device.displayName) }
     var type by remember { mutableStateOf(device.deviceType) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
-        title = { Text("Edit Device Profile", style = BreezeTitleLg, color = palette.ink) },
+        title = { Text(strings.bzDialogEditDeviceTitle, style = BreezeTitleLg, color = palette.ink) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Device Name", style = BreezeLabelMd) },
+                    label = { Text(strings.bzDialogDeviceNameLabel, style = BreezeLabelMd) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Device Type", style = BreezeLabelMd, color = palette.ink2)
+                    Text(strings.bzDialogDeviceTypeLabel, style = BreezeLabelMd, color = palette.ink2)
                     DeviceType.entries.chunked(3).forEach { chunk ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -251,7 +273,7 @@ fun BreezeEditDeviceDialog(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            text = t.name.lowercase().replace('_', ' '),
+                                            text = t.label(lang),
                                             style = BreezeLabelSm,
                                             color = if (sel) palette.onPrimarySoft else palette.ink,
                                             maxLines = 1,
@@ -266,12 +288,12 @@ fun BreezeEditDeviceDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(name.trim().ifEmpty { device.originalName }, type) }) {
-                Text("Save", color = palette.primaryText, style = BreezeLabelLg)
+                Text(strings.save, color = palette.primaryText, style = BreezeLabelLg)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.cancel, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )
@@ -284,31 +306,32 @@ fun BreezeQuotaDialog(
     onDismiss: () -> Unit,
     onSaveQuotas: (dailyMb: Double?, weeklyMb: Double?, monthlyMb: Double?) -> Unit,
 ) {
+    val strings = NetShieldThemeExt.strings
     var dailyGb by remember(device.dailyQuotaMb) {
-        mutableStateOf(device.dailyQuotaMb?.let { String.format("%.1f", it / 1024.0) }.orEmpty())
+        mutableStateOf(device.dailyQuotaMb?.let { String.format(Locale.US, "%.1f", it / 1024.0) }.orEmpty())
     }
     var weeklyGb by remember(device.weeklyQuotaMb) {
-        mutableStateOf(device.weeklyQuotaMb?.let { String.format("%.1f", it / 1024.0) }.orEmpty())
+        mutableStateOf(device.weeklyQuotaMb?.let { String.format(Locale.US, "%.1f", it / 1024.0) }.orEmpty())
     }
     var monthlyGb by remember(device.monthlyQuotaMb) {
-        mutableStateOf(device.monthlyQuotaMb?.let { String.format("%.1f", it / 1024.0) }.orEmpty())
+        mutableStateOf(device.monthlyQuotaMb?.let { String.format(Locale.US, "%.1f", it / 1024.0) }.orEmpty())
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
-        title = { Text("Data Quotas (GB)", style = BreezeTitleLg, color = palette.ink) },
+        title = { Text(strings.wfDialogQuotasTitle, style = BreezeTitleLg, color = palette.ink) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Set daily, weekly, or monthly limits for ${device.displayName}. Leave blank for unlimited.",
+                    strings.bzDialogQuotasDesc.replace("%s", device.displayName),
                     style = BreezeLabelSm,
                     color = palette.ink2,
                 )
                 OutlinedTextField(
                     value = dailyGb,
                     onValueChange = { dailyGb = it },
-                    label = { Text("Daily Limit (GB)", style = BreezeLabelMd) },
+                    label = { Text(strings.detailDailyLimitGb, style = BreezeLabelMd) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -316,7 +339,7 @@ fun BreezeQuotaDialog(
                 OutlinedTextField(
                     value = weeklyGb,
                     onValueChange = { weeklyGb = it },
-                    label = { Text("Weekly Limit (GB)", style = BreezeLabelMd) },
+                    label = { Text(strings.detailWeeklyLimitGb, style = BreezeLabelMd) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -324,7 +347,7 @@ fun BreezeQuotaDialog(
                 OutlinedTextField(
                     value = monthlyGb,
                     onValueChange = { monthlyGb = it },
-                    label = { Text("Monthly Limit (GB)", style = BreezeLabelMd) },
+                    label = { Text(strings.detailMonthlyLimitGb, style = BreezeLabelMd) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
@@ -339,12 +362,12 @@ fun BreezeQuotaDialog(
                 onSaveQuotas(d, w, m)
                 onDismiss()
             }) {
-                Text("Save Quotas", color = palette.primaryText, style = BreezeLabelLg)
+                Text(strings.wfDialogSaveQuotas, color = palette.primaryText, style = BreezeLabelLg)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.cancel, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )
@@ -358,8 +381,10 @@ fun BreezeApplyScheduleDialog(
     onDismiss: () -> Unit,
     onSave: (mac: String, daysMask: Int, startMin: Int, endMin: Int, label: String) -> Unit,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var selectedMac by remember { mutableStateOf(devices.firstOrNull()?.mac.orEmpty()) }
-    var label by remember { mutableStateOf("Bedtime Rule") }
+    var label by remember(lang) { mutableStateOf(strings.bzDialogDefaultBedtime) }
     var startHour by remember { mutableIntStateOf(8) }
     var endHour by remember { mutableIntStateOf(21) }
     var daysMask by remember { mutableIntStateOf(1 shl defaultDayBit) }
@@ -367,18 +392,18 @@ fun BreezeApplyScheduleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
-        title = { Text("Add Access Schedule", style = BreezeTitleLg, color = palette.ink) },
+        title = { Text(strings.bzDialogAddScheduleTitle, style = BreezeTitleLg, color = palette.ink) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("Schedule Label", style = BreezeLabelMd) },
+                    label = { Text(strings.wfDialogScheduleLabel, style = BreezeLabelMd) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (devices.isNotEmpty()) {
-                    Text("Device", style = BreezeLabelMd, color = palette.ink2)
+                    Text(strings.bzDialogDeviceSelect, style = BreezeLabelMd, color = palette.ink2)
                     devices.take(3).forEach { dev ->
                         val isSel = selectedMac == dev.mac
                         Surface(
@@ -413,8 +438,8 @@ fun BreezeApplyScheduleDialog(
                         border = BorderStroke(1.dp, palette.line),
                     ) {
                         Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Start", style = BreezeLabelSm, color = palette.ink2)
-                            Text(String.format("%02d:00", startHour), style = BreezeLabelLg, color = palette.ink)
+                            Text(strings.bzDialogStart, style = BreezeLabelSm, color = palette.ink2)
+                            Text(Formatters.formatClockMinutes(startHour * 60, lang), style = BreezeLabelLg, color = palette.ink)
                         }
                     }
                     Surface(
@@ -427,8 +452,8 @@ fun BreezeApplyScheduleDialog(
                         border = BorderStroke(1.dp, palette.line),
                     ) {
                         Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("End", style = BreezeLabelSm, color = palette.ink2)
-                            Text(String.format("%02d:00", endHour), style = BreezeLabelLg, color = palette.ink)
+                            Text(strings.bzDialogEnd, style = BreezeLabelSm, color = palette.ink2)
+                            Text(Formatters.formatClockMinutes(endHour * 60, lang), style = BreezeLabelLg, color = palette.ink)
                         }
                     }
                 }
@@ -436,7 +461,7 @@ fun BreezeApplyScheduleDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    listOf("S", "S", "M", "T", "W", "T", "F").forEachIndexed { bit, lbl ->
+                    Formatters.dayLabelsShort(lang).forEachIndexed { bit, lbl ->
                         val active = (daysMask and (1 shl bit)) != 0
                         Box(
                             modifier = Modifier
@@ -448,9 +473,10 @@ fun BreezeApplyScheduleDialog(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                lbl,
+                                text = lbl.take(2),
                                 style = BreezeLabelMd,
                                 color = if (active) palette.onPrimary else palette.ink2,
+                                maxLines = 1,
                             )
                         }
                     }
@@ -465,12 +491,12 @@ fun BreezeApplyScheduleDialog(
                     }
                 },
             ) {
-                Text("Save Schedule", color = palette.primaryText, style = BreezeLabelLg)
+                Text(strings.wfDialogSaveSchedule, color = palette.primaryText, style = BreezeLabelLg)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.cancel, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )
@@ -485,6 +511,7 @@ fun BreezeRouterSettingsDialog(
     onTest: (ConnectionSettings) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val strings = NetShieldThemeExt.strings
     var host by remember { mutableStateOf(settings.routerHost) }
     var user by remember { mutableStateOf(settings.routerUsername) }
     var pass by remember { mutableStateOf(settings.routerPassword) }
@@ -492,15 +519,15 @@ fun BreezeRouterSettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
-        title = { Text("Superuser Access", style = BreezeTitleLg, color = palette.ink) },
+        title = { Text(strings.bzSettingsSuperuserAccess, style = BreezeTitleLg, color = palette.ink) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = host, onValueChange = { host = it }, label = { Text("Router IP", style = BreezeLabelMd) }, singleLine = true)
-                OutlinedTextField(value = user, onValueChange = { user = it }, label = { Text("Username", style = BreezeLabelMd) }, singleLine = true)
+                OutlinedTextField(value = host, onValueChange = { host = it }, label = { Text(strings.wfDialogRouterIp, style = BreezeLabelMd) }, singleLine = true)
+                OutlinedTextField(value = user, onValueChange = { user = it }, label = { Text(strings.settingsUsernameLabel, style = BreezeLabelMd) }, singleLine = true)
                 OutlinedTextField(
                     value = pass,
                     onValueChange = { pass = it },
-                    label = { Text("Password", style = BreezeLabelMd) },
+                    label = { Text(strings.settingsPasswordLabel, style = BreezeLabelMd) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                 )
@@ -515,18 +542,18 @@ fun BreezeRouterSettingsDialog(
                 TextButton(onClick = {
                     onTest(settings.copy(routerHost = host.trim(), routerUsername = user.trim(), routerPassword = pass))
                 }) {
-                    Text(if (feedback.isTestingRouter) "Testing..." else "Test", color = palette.ink2, style = BreezeLabelLg)
+                    Text(if (feedback.isTestingRouter) strings.settingsTesting else strings.wfDialogTest, color = palette.ink2, style = BreezeLabelLg)
                 }
                 TextButton(onClick = {
                     onSave(settings.copy(routerHost = host.trim(), routerUsername = user.trim(), routerPassword = pass))
                 }) {
-                    Text("Save", color = palette.primaryText, style = BreezeLabelLg)
+                    Text(strings.save, color = palette.primaryText, style = BreezeLabelLg)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.cancel, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )
@@ -541,6 +568,8 @@ fun BreezeDnsSettingsDialog(
     onTest: (ConnectionSettings) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var provider by remember { mutableStateOf(settings.dnsProvider) }
     var profileId by remember { mutableStateOf(settings.nextDnsProfileId) }
     var apiKey by remember { mutableStateOf(settings.nextDnsApiKey) }
@@ -551,7 +580,7 @@ fun BreezeDnsSettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
-        title = { Text("DNS & Filtering Provider", style = BreezeTitleLg, color = palette.ink) },
+        title = { Text(strings.wfDialogDnsTitle, style = BreezeTitleLg, color = palette.ink) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -568,34 +597,31 @@ fun BreezeDnsSettingsDialog(
                         ) {
                             Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                                 Text(
-                                    when (p) {
-                                        DnsProvider.NONE -> "None"
-                                        DnsProvider.NEXTDNS -> "NextDNS"
-                                        DnsProvider.ADGUARD_HOME -> "AdGuard"
-                                    },
+                                    p.label(lang),
                                     style = BreezeLabelSm,
                                     color = if (isSel) palette.onPrimarySoft else palette.ink,
+                                    maxLines = 1,
                                 )
                             }
                         }
                     }
                 }
                 if (provider == DnsProvider.NEXTDNS) {
-                    OutlinedTextField(value = profileId, onValueChange = { profileId = it }, label = { Text("Profile ID", style = BreezeLabelMd) }, singleLine = true)
+                    OutlinedTextField(value = profileId, onValueChange = { profileId = it }, label = { Text(strings.settingsNextDnsProfileId, style = BreezeLabelMd) }, singleLine = true)
                     OutlinedTextField(
                         value = apiKey,
                         onValueChange = { apiKey = it },
-                        label = { Text("API Key", style = BreezeLabelMd) },
+                        label = { Text(strings.settingsNextDnsApiKey, style = BreezeLabelMd) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                     )
                 } else if (provider == DnsProvider.ADGUARD_HOME) {
-                    OutlinedTextField(value = adGuardHost, onValueChange = { adGuardHost = it }, label = { Text("AdGuard Host", style = BreezeLabelMd) }, singleLine = true)
-                    OutlinedTextField(value = adGuardUser, onValueChange = { adGuardUser = it }, label = { Text("Username", style = BreezeLabelMd) }, singleLine = true)
+                    OutlinedTextField(value = adGuardHost, onValueChange = { adGuardHost = it }, label = { Text(strings.settingsAdGuardHost, style = BreezeLabelMd) }, singleLine = true)
+                    OutlinedTextField(value = adGuardUser, onValueChange = { adGuardUser = it }, label = { Text(strings.settingsUsernameLabel, style = BreezeLabelMd) }, singleLine = true)
                     OutlinedTextField(
                         value = adGuardPass,
                         onValueChange = { adGuardPass = it },
-                        label = { Text("Password", style = BreezeLabelMd) },
+                        label = { Text(strings.settingsPasswordLabel, style = BreezeLabelMd) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                     )
@@ -620,7 +646,7 @@ fun BreezeDnsSettingsDialog(
                             )
                         )
                     }) {
-                        Text(if (feedback.isTestingDns) "Testing..." else "Test", color = palette.ink2, style = BreezeLabelLg)
+                        Text(if (feedback.isTestingDns) strings.settingsTesting else strings.wfDialogTest, color = palette.ink2, style = BreezeLabelLg)
                     }
                 }
                 TextButton(onClick = {
@@ -635,13 +661,13 @@ fun BreezeDnsSettingsDialog(
                         )
                     )
                 }) {
-                    Text("Save", color = palette.primaryText, style = BreezeLabelLg)
+                    Text(strings.save, color = palette.primaryText, style = BreezeLabelLg)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = palette.ink2, style = BreezeLabelLg)
+                Text(strings.cancel, color = palette.ink2, style = BreezeLabelLg)
             }
         },
     )

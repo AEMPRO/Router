@@ -29,9 +29,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Games
@@ -80,9 +80,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.model.AppLanguage
 import com.example.data.model.DeviceType
 import com.example.ui.theme.NetShieldThemeExt
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.wireframeFontFamily
 
 /**
  * Exact neutral monochrome opacity ramp mirroring CSS `--wu-w*` tokens in the attached
@@ -135,81 +136,137 @@ fun rememberWfPalette(): WfPalette {
     }
 }
 
-val WfH1 = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 28.sp,
-    lineHeight = 32.sp,
-    letterSpacing = (-0.56).sp,
-)
+val WfH1: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = if (isAr) 38.sp else 32.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.56).sp,
+        )
+    }
 
-val WfH2 = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 22.sp,
-    lineHeight = 27.sp,
-    letterSpacing = (-0.33).sp,
-)
+val WfH2: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 22.sp,
+            lineHeight = if (isAr) 31.sp else 27.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.33).sp,
+        )
+    }
 
-val WfH4 = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 16.sp,
-    lineHeight = 22.sp,
-)
+val WfH4: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            lineHeight = if (isAr) 24.sp else 22.sp,
+        )
+    }
 
-val WfCardTitle = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 16.sp,
-    lineHeight = 20.sp,
-)
+val WfCardTitle: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            lineHeight = if (isAr) 24.sp else 20.sp,
+        )
+    }
 
-val WfBodySm = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.Normal,
-    fontSize = 14.sp,
-    lineHeight = 20.sp,
-)
+val WfBodySm: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            lineHeight = if (isAr) 22.sp else 20.sp,
+        )
+    }
 
-val WfLabelSm = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.Medium,
-    fontSize = 13.sp,
-    lineHeight = 18.sp,
-)
+val WfLabelSm: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            lineHeight = if (isAr) 20.sp else 18.sp,
+        )
+    }
 
-val WfXs = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.Normal,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-)
+val WfXs: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.sp,
+            lineHeight = if (isAr) 18.sp else 16.sp,
+        )
+    }
 
-val WfNum24 = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 24.sp,
-    lineHeight = 28.sp,
-    letterSpacing = (-0.48).sp,
-    fontFeatureSettings = "tnum",
-)
+val WfNum24: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 24.sp,
+            lineHeight = 28.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.48).sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-val WfNum20 = TextStyle(
-    fontFamily = OutfitFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 20.sp,
-    lineHeight = 24.sp,
-    letterSpacing = (-0.4).sp,
-    fontFeatureSettings = "tnum",
-)
+val WfNum20: TextStyle
+    @Composable
+    get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = wireframeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
+            lineHeight = 24.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.4).sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-enum class WfTab(val index: Int, val label: String, val icon: ImageVector, val testTag: String) {
-    DEVICES(0, "Devices", Icons.Outlined.Wifi, "wf_nav_devices"),
-    SCHEDULES(1, "Schedules", Icons.Outlined.CalendarMonth, "wf_nav_schedules"),
-    USAGE(2, "Usage", Icons.Outlined.BarChart, "wf_nav_usage"),
-    PROFILE(3, "Profile", Icons.Outlined.Person, "wf_nav_profile"),
-    SETTINGS(4, "Settings", Icons.Outlined.Settings, "wf_nav_settings"),
+enum class WfTab(val index: Int, val labelAr: String, val labelEn: String, val icon: ImageVector, val testTag: String) {
+    DEVICES(0, "الأجهزة", "Devices", Icons.Outlined.Wifi, "wf_nav_devices"),
+    SCHEDULES(1, "الجدولة", "Schedules", Icons.Outlined.CalendarMonth, "wf_nav_schedules"),
+    USAGE(2, "الاستهلاك", "Usage", Icons.Outlined.BarChart, "wf_nav_usage"),
+    PROFILE(3, "الحساب", "Profile", Icons.Outlined.Person, "wf_nav_profile"),
+    SETTINGS(4, "الإعدادات", "Settings", Icons.Outlined.Settings, "wf_nav_settings");
+
+    fun label(lang: AppLanguage): String = if (lang == AppLanguage.ARABIC) labelAr else labelEn
 }
 
 fun wfDeviceIcon(type: DeviceType): ImageVector = when (type) {
@@ -232,6 +289,7 @@ fun WfTopHeader(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val strings = NetShieldThemeExt.strings
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -251,20 +309,20 @@ fun WfTopHeader(
         Row(verticalAlignment = Alignment.CenterVertically) {
             WfGhostIconButton(
                 icon = if (wf.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                contentDescription = if (wf.isDark) "Switch to Light mode" else "Switch to Dark mode",
+                contentDescription = strings.toggleThemeCd,
                 onClick = onToggleTheme,
                 tag = "wf_header_theme_toggle",
             )
             WfGhostIconButton(
                 icon = Icons.Outlined.Wifi,
-                contentDescription = "Status",
+                contentDescription = strings.bzHeaderRouterStatusCd,
                 onClick = onStatusClick,
                 tag = "wf_header_status",
             )
             Box(contentAlignment = Alignment.Center) {
                 WfGhostIconButton(
                     icon = Icons.Outlined.Notifications,
-                    contentDescription = "Alerts",
+                    contentDescription = strings.bzHeaderAlertsCd,
                     onClick = onAlertsClick,
                     tag = "wf_header_alerts",
                 )
@@ -295,6 +353,7 @@ fun WfBackHeader(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val strings = NetShieldThemeExt.strings
     Column(modifier = modifier.fillMaxWidth().background(wf.background)) {
         Row(
             modifier = Modifier
@@ -304,8 +363,8 @@ fun WfBackHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WfGhostIconButton(
-                icon = Icons.Outlined.ChevronLeft,
-                contentDescription = "Back",
+                icon = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                contentDescription = strings.back,
                 onClick = onBack,
                 tag = "wf_detail_back",
             )
@@ -319,20 +378,20 @@ fun WfBackHeader(
             )
             WfGhostIconButton(
                 icon = if (wf.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                contentDescription = if (wf.isDark) "Switch to Light mode" else "Switch to Dark mode",
+                contentDescription = strings.toggleThemeCd,
                 onClick = onToggleTheme,
                 tag = "wf_detail_theme_toggle",
             )
             WfGhostIconButton(
                 icon = Icons.Outlined.Wifi,
-                contentDescription = "Status",
+                contentDescription = strings.bzHeaderRouterStatusCd,
                 onClick = onStatusClick,
                 tag = "wf_detail_status",
             )
             Box(contentAlignment = Alignment.Center) {
                 WfGhostIconButton(
                     icon = Icons.Outlined.Notifications,
-                    contentDescription = "Alerts",
+                    contentDescription = strings.bzHeaderAlertsCd,
                     onClick = onAlertsClick,
                     tag = "wf_detail_alerts",
                 )
@@ -387,6 +446,7 @@ fun WfBottomNavBar(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
     val selectedTabIndex by remember(selectedTabProvider) {
         derivedStateOf { selectedTabProvider() }
     }
@@ -400,6 +460,7 @@ fun WfBottomNavBar(
         ) {
             WfTab.entries.forEach { tab ->
                 val selected = selectedTabIndex == tab.index
+                val tabLabel = tab.label(lang)
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -426,13 +487,13 @@ fun WfBottomNavBar(
                     ) {
                         Icon(
                             imageVector = tab.icon,
-                            contentDescription = tab.label,
+                            contentDescription = tabLabel,
                             tint = if (selected) wf.foreground else wf.mutedForeground,
                             modifier = Modifier.size(20.dp),
                         )
                     }
                     Text(
-                        text = tab.label,
+                        text = tabLabel,
                         style = WfXs.copy(
                             fontSize = 11.sp,
                             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,

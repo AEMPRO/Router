@@ -20,7 +20,6 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,19 +29,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppThemeMode
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * 5-tab Breeze shell matching `zxhn_h188a_all_screens_light_dark__2__25a16cac.html`.
- * Uses LTR direction with unified sticky header, 5 bottom tabs, Light/Dark toggle, and 8 accent presets.
+ * 5-tab Breeze shell with dynamic RTL/LTR direction, unified sticky header,
+ * 5 bottom tabs, Light/Dark toggle, and 8 accent presets.
  */
 @Composable
 fun BreezeShell(
@@ -99,23 +98,24 @@ fun BreezeShell(
         }
     }
 
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     val currentTabTitle = if (detailMac != null) {
-        "Device Details"
+        if (lang == AppLanguage.ARABIC) "تفاصيل الجهاز" else "Device Details"
     } else {
-        BreezeTab.entries.getOrNull(pagerState.targetPage)?.label ?: "Devices"
+        BreezeTab.entries.getOrNull(pagerState.targetPage)?.label(lang) ?: strings.navDevices
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(palette.background),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Scaffold(
-                containerColor = palette.background,
-                contentWindowInsets = WindowInsets.safeDrawing,
-                modifier = Modifier.widthIn(max = 600.dp).fillMaxSize(),
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(palette.background),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Scaffold(
+            containerColor = palette.background,
+            contentWindowInsets = WindowInsets.safeDrawing,
+            modifier = Modifier.widthIn(max = 600.dp).fillMaxSize(),
                 snackbarHost = {
                     SnackbarHost(snackbarHostState) { data ->
                         Snackbar(
@@ -128,7 +128,7 @@ fun BreezeShell(
                 topBar = {
                     BreezeTopBar(
                         title = currentTabTitle,
-                        subtitle = "ZXHN H188A",
+                        subtitle = uiState.connectionStatus.gatewayIp.ifBlank { uiState.connectionStatus.routerModel },
                         showBack = detailMac != null,
                         onBack = { detailMac = null },
                         isRouterConnected = uiState.connectionStatus.isConnected,
@@ -183,6 +183,7 @@ fun BreezeShell(
                                     palette = palette,
                                     onScanNetwork = viewModel::refreshAll,
                                     onOpenDevice = { mac -> detailMac = mac },
+                                    onOpenSettings = { selectTab(BreezeTab.SETTINGS.index) },
                                 )
                                 BreezeTab.SCHEDULES.index -> BreezeSchedulesScreen(
                                     uiState = uiState,
@@ -213,6 +214,7 @@ fun BreezeShell(
                                     feedback = uiState.testFeedback,
                                     palette = palette,
                                     onSaveSettings = viewModel::saveSettings,
+                                    onSelectLanguage = viewModel::setLanguage,
                                     onSelectDesignStyle = viewModel::setDesignStyle,
                                     onSelectThemeMode = viewModel::setThemeMode,
                                     onSelectAccent = viewModel::setBreezeAccent,
@@ -228,24 +230,23 @@ fun BreezeShell(
             }
         }
 
-        if (showStatusDialog) {
-            BreezeStatusDialog(
-                status = uiState.connectionStatus,
-                onlineCount = uiState.onlineCount,
-                blockedCount = uiState.blockedCount,
-                palette = palette,
-                onRefresh = viewModel::refreshAll,
-                onDismiss = { showStatusDialog = false },
-            )
-        }
+    if (showStatusDialog) {
+        BreezeStatusDialog(
+            status = uiState.connectionStatus,
+            onlineCount = uiState.onlineCount,
+            blockedCount = uiState.blockedCount,
+            palette = palette,
+            onRefresh = viewModel::refreshAll,
+            onDismiss = { showStatusDialog = false },
+        )
+    }
 
-        if (showAlertsDialog) {
-            BreezeAlertsDialog(
-                alerts = uiState.alerts,
-                palette = palette,
-                onMarkAllRead = viewModel::markAllAlertsRead,
-                onDismiss = { showAlertsDialog = false },
-            )
-        }
+    if (showAlertsDialog) {
+        BreezeAlertsDialog(
+            alerts = uiState.alerts,
+            palette = palette,
+            onMarkAllRead = viewModel::markAllAlertsRead,
+            onDismiss = { showAlertsDialog = false },
+        )
     }
 }

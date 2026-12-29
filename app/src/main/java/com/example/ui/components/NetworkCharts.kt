@@ -242,13 +242,14 @@ fun ConsumptionLineChart(
                 },
         )
         Spacer(modifier = Modifier.height(6.dp))
+        val lang = NetShieldThemeExt.language
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             points.forEach { pt ->
                 Text(
-                    text = pt.label,
+                    text = Formatters.translateHistoryLabel(pt.label, lang),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -301,7 +302,7 @@ fun AppBreakdownBars(
                                 .background(barColor),
                         )
                         Text(
-                            text = app.labelAr,
+                            text = app.label(NetShieldThemeExt.language),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -445,7 +446,7 @@ fun DeviceTypeDonutChart(
                                 .background(color),
                         )
                         Text(
-                            text = type.labelAr,
+                            text = type.label(NetShieldThemeExt.language),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,

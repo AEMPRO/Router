@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.model.AppLanguage
 import com.example.ui.theme.NetShieldThemeExt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -55,6 +56,9 @@ fun BlockOptionsBottomSheet(
     onBlockPeriod: (Long, Long) -> Unit,
 ) {
     val status = NetShieldThemeExt.status
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedMode by remember { mutableIntStateOf(1) } // 0 = permanent, 1 = timed, 2 = period
     var selectedDurationMin by remember { mutableIntStateOf(60) }
@@ -76,7 +80,7 @@ fun BlockOptionsBottomSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "فصل الإنترنت عن $deviceName",
+                text = if (isAr) "فصل الإنترنت عن $deviceName" else "Block Internet for $deviceName",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -86,21 +90,21 @@ fun BlockOptionsBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BlockModeCard(
-                    title = "دائم",
+                    title = strings.blockModePerm,
                     icon = Icons.Rounded.Block,
                     selected = selectedMode == 0,
                     onClick = { selectedMode = 0 },
                     modifier = Modifier.weight(1f).testTag("block_mode_permanent"),
                 )
                 BlockModeCard(
-                    title = "مدة معينة",
+                    title = strings.blockModeTimed,
                     icon = Icons.Rounded.Timer,
                     selected = selectedMode == 1,
                     onClick = { selectedMode = 1 },
                     modifier = Modifier.weight(1f).testTag("block_mode_timed"),
                 )
                 BlockModeCard(
-                    title = "فترة محددة",
+                    title = strings.blockModePeriod,
                     icon = Icons.Rounded.DateRange,
                     selected = selectedMode == 2,
                     onClick = { selectedMode = 2 },
@@ -116,7 +120,7 @@ fun BlockOptionsBottomSheet(
                         border = BorderStroke(1.dp, status.danger.copy(alpha = 0.4f)),
                     ) {
                         Text(
-                            text = "سيبقى الإنترنت مقطوعاً عن هذا الجهاز بشكل دائم حتى تعيد تشغيله يدوياً من التطبيق.",
+                            text = strings.blockModePermDesc,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(14.dp),
@@ -125,7 +129,7 @@ fun BlockOptionsBottomSheet(
                 }
                 1 -> {
                     Text(
-                        text = "اختر مدة الفصل المؤقت:",
+                        text = strings.blockDurationLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -134,24 +138,29 @@ fun BlockOptionsBottomSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        listOf(15 to "15 د", 30 to "30 د", 60 to "ساعة", 120 to "ساعتان", -1 to "مخصص")
-                            .forEach { (mins, label) ->
-                                FilterChip(
-                                    selected = selectedDurationMin == mins,
-                                    onClick = { selectedDurationMin = mins },
-                                    label = { Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.secondary,
-                                    ),
-                                )
-                            }
+                        listOf(
+                            15 to strings.blockDuration15m,
+                            30 to strings.blockDuration30m,
+                            60 to strings.blockDuration1h,
+                            120 to strings.blockDuration2h,
+                            -1 to (if (isAr) "مخصص" else "Custom"),
+                        ).forEach { (mins, label) ->
+                            FilterChip(
+                                selected = selectedDurationMin == mins,
+                                onClick = { selectedDurationMin = mins },
+                                label = { Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.secondary,
+                                ),
+                            )
+                        }
                     }
                     if (selectedDurationMin == -1) {
                         OutlinedTextField(
                             value = customMinutesText,
                             onValueChange = { customMinutesText = it.filter(Char::isDigit).take(4) },
-                            label = { Text("المدة بالدقائق") },
+                            label = { Text(if (isAr) "المدة بالدقائق" else "Duration (minutes)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -159,7 +168,7 @@ fun BlockOptionsBottomSheet(
                 }
                 2 -> {
                     Text(
-                        text = "يبدأ الفصل بعد:",
+                        text = if (isAr) "يبدأ الفصل بعد:" else "Start block after:",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -168,7 +177,12 @@ fun BlockOptionsBottomSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        listOf(0 to "الآن", 1 to "بعد ساعة", 2 to "بعد ساعتين").forEach { (h, label) ->
+                        val startOffsets = if (isAr) {
+                            listOf(0 to "الآن", 1 to "بعد ساعة", 2 to "بعد ساعتين")
+                        } else {
+                            listOf(0 to "Now", 1 to "In 1h", 2 to "In 2h")
+                        }
+                        startOffsets.forEach { (h, label) ->
                             FilterChip(
                                 selected = periodHoursOffset == h,
                                 onClick = { periodHoursOffset = h },
@@ -181,7 +195,7 @@ fun BlockOptionsBottomSheet(
                         }
                     }
                     Text(
-                        text = "يستمر الفصل لمدة:",
+                        text = if (isAr) "يستمر الفصل لمدة:" else "Keep blocked for:",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -190,7 +204,12 @@ fun BlockOptionsBottomSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        listOf(3 to "3 ساعات", 6 to "6 ساعات", 12 to "12 ساعة", 24 to "يوم كامل").forEach { (h, label) ->
+                        val lengths = if (isAr) {
+                            listOf(3 to "3 ساعات", 6 to "6 ساعات", 12 to "12 ساعة", 24 to "يوم كامل")
+                        } else {
+                            listOf(3 to "3h", 6 to "6h", 12 to "12h", 24 to "24h")
+                        }
+                        lengths.forEach { (h, label) ->
                             FilterChip(
                                 selected = periodLengthHours == h,
                                 onClick = { periodLengthHours = h },
@@ -215,7 +234,7 @@ fun BlockOptionsBottomSheet(
                     modifier = Modifier.weight(1f).height(50.dp),
                     shape = RoundedCornerShape(14.dp),
                 ) {
-                    Text("إلغاء")
+                    Text(strings.cancel)
                 }
                 Button(
                     onClick = {
@@ -242,7 +261,7 @@ fun BlockOptionsBottomSheet(
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = status.danger),
                 ) {
-                    Text("تطبيق الفصل", fontWeight = FontWeight.Bold)
+                    Text(strings.apply, fontWeight = FontWeight.Bold)
                 }
             }
         }

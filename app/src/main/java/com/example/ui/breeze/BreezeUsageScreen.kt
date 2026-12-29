@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -33,10 +33,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.data.model.ConnectionBand
+import com.example.data.model.AppLanguage
 import com.example.data.model.Formatters
 import com.example.data.model.TrackedApp
 import com.example.data.model.UsagePeriod
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -49,6 +50,10 @@ fun BreezeUsageScreen(
     onOpenDevice: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
+
     val dailyTotalMb = uiState.devices.sumOf { it.dailyUsedMb }
     val weeklyTotalMb = uiState.devices.sumOf { it.weeklyUsedMb }
     val monthlyTotalMb = uiState.devices.sumOf { it.monthlyUsedMb }
@@ -67,13 +72,9 @@ fun BreezeUsageScreen(
         // 1. Timeframe Filter Chips
         item(key = "period_chips") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    UsagePeriod.DAILY to "Daily",
-                    UsagePeriod.WEEKLY to "Weekly",
-                    UsagePeriod.MONTHLY to "Monthly",
-                ).forEach { (period, label) ->
+                UsagePeriod.entries.forEach { period ->
                     BreezeFilterChip(
-                        text = label,
+                        text = period.label(lang),
                         selected = uiState.selectedPeriod == period,
                         onClick = { onSelectPeriod(period) },
                         palette = palette,
@@ -91,11 +92,11 @@ fun BreezeUsageScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BreezeStatTile(
-                        label = "Today Total",
+                        label = strings.bzUsageDailyTotal,
                         value = Formatters.formatData(dailyTotalMb),
                         delta = "+14%",
                         deltaColor = palette.primaryText,
-                        captionLeft = "vs yesterday",
+                        captionLeft = if (isAr) "مقارنة بالأمس" else "vs yesterday",
                         captionRight = "69%",
                         progress = (dailyTotalMb / (70.0 * 1024.0)).toFloat().coerceIn(0.1f, 1f),
                         barColor = palette.primary,
@@ -105,11 +106,11 @@ fun BreezeUsageScreen(
                         modifier = Modifier.weight(1f),
                     )
                     BreezeStatTile(
-                        label = "Weekly Total",
+                        label = if (isAr) "الاستهلاك الأسبوعي" else "Weekly Total",
                         value = Formatters.formatData(weeklyTotalMb),
                         delta = "+5%",
                         deltaColor = palette.onSecondarySoft,
-                        captionLeft = "vs last week",
+                        captionLeft = if (isAr) "عن الأسبوع الماضي" else "vs last week",
                         captionRight = "76%",
                         progress = (weeklyTotalMb / (450.0 * 1024.0)).toFloat().coerceIn(0.1f, 1f),
                         barColor = palette.secondary,
@@ -124,11 +125,11 @@ fun BreezeUsageScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BreezeStatTile(
-                        label = "Monthly Total",
+                        label = if (isAr) "الاستهلاك الشهري" else "Monthly Total",
                         value = Formatters.formatData(monthlyTotalMb),
                         delta = "-8%",
                         deltaColor = palette.onTertiarySoft,
-                        captionLeft = "vs last month",
+                        captionLeft = if (isAr) "عن الشهر الماضي" else "vs last month",
                         captionRight = "71%",
                         progress = (monthlyTotalMb / (2000.0 * 1024.0)).toFloat().coerceIn(0.1f, 1f),
                         barColor = palette.tertiary,
@@ -138,11 +139,11 @@ fun BreezeUsageScreen(
                         modifier = Modifier.weight(1f),
                     )
                     BreezeStatTile(
-                        label = "Active Devices",
+                        label = strings.wfActiveDevicesCap,
                         value = uiState.onlineCount.toString(),
                         delta = "0%",
                         deltaColor = palette.ink2,
-                        captionLeft = "steady connection",
+                        captionLeft = if (isAr) "اتصال مستقر" else "steady connection",
                         captionRight = "${((uiState.onlineCount / 20f) * 100).toInt()}%",
                         progress = (uiState.onlineCount / 20f).coerceIn(0.1f, 1f),
                         barColor = palette.success,
@@ -171,12 +172,12 @@ fun BreezeUsageScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Daily Data Consumption", style = BreezeTitleLg, color = palette.ink)
+                    Text(strings.wfUsageDailyTrend, style = BreezeTitleLg, color = palette.ink)
                     Text(
                         text = when (uiState.selectedPeriod) {
-                            UsagePeriod.DAILY -> "Last 7 days"
-                            UsagePeriod.WEEKLY -> "Weekly view"
-                            UsagePeriod.MONTHLY -> "Monthly view"
+                            UsagePeriod.DAILY -> if (isAr) "آخر 7 نقاط" else "Last 7 days"
+                            UsagePeriod.WEEKLY -> if (isAr) "عرض أسبوعي" else "Weekly view"
+                            UsagePeriod.MONTHLY -> if (isAr) "عرض شهري" else "Monthly view"
                         },
                         style = BreezeLabelMd,
                         color = palette.ink2,
@@ -200,7 +201,7 @@ fun BreezeUsageScreen(
                         val webH = ratio * 0.22f
                         val isLast = i == barCount - 1
                         val label = if (points.isNotEmpty()) {
-                            points[i].label.take(4)
+                            Formatters.translateHistoryLabel(points[i].label, lang)
                         } else {
                             dayNumbers[i]
                         }
@@ -249,9 +250,9 @@ fun BreezeUsageScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    BreezeDotLegend("Video Streaming", palette.primary, palette)
-                    BreezeDotLegend("Social Media", palette.secondary, palette)
-                    BreezeDotLegend("Downloads & Web", palette.tertiary, palette)
+                    BreezeDotLegend(if (isAr) "بث الفيديو" else "Video Streaming", palette.primary, palette)
+                    BreezeDotLegend(if (isAr) "التواصل الاجتماعي" else "Social Media", palette.secondary, palette)
+                    BreezeDotLegend(if (isAr) "التنزيلات والويب" else "Downloads & Web", palette.tertiary, palette)
                 }
             }
         }
@@ -268,12 +269,12 @@ fun BreezeUsageScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("App Category Breakdown", style = BreezeTitleLg, color = palette.ink)
+                    Text(strings.wfUsageAppBreakdown, style = BreezeTitleLg, color = palette.ink)
                     Text(
                         text = when (uiState.selectedPeriod) {
-                            UsagePeriod.DAILY -> "Today"
-                            UsagePeriod.WEEKLY -> "This week"
-                            UsagePeriod.MONTHLY -> "This month"
+                            UsagePeriod.DAILY -> strings.wfTodayLabel
+                            UsagePeriod.WEEKLY -> if (isAr) "هذا الأسبوع" else "This week"
+                            UsagePeriod.MONTHLY -> if (isAr) "هذا الشهر" else "This month"
                         },
                         style = BreezeLabelMd,
                         color = palette.ink2,
@@ -324,10 +325,11 @@ fun BreezeUsageScreen(
                                 )
                             }
                             Text(
-                                text = appNameEn(app),
+                                text = app.label(lang),
                                 style = BreezeLabelSm,
                                 color = palette.ink2,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -339,7 +341,7 @@ fun BreezeUsageScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     displayApps.forEachIndexed { idx, (app, _) ->
-                        BreezeDotLegend(appNameEn(app), barColors[idx % barColors.size], palette)
+                        BreezeDotLegend(app.label(lang), barColors[idx % barColors.size], palette)
                     }
                 }
             }
@@ -356,7 +358,7 @@ fun BreezeUsageScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Top Consuming Devices", style = BreezeTitleLg, color = palette.ink)
+                    Text(strings.dashTopConsumers, style = BreezeTitleLg, color = palette.ink)
                     BreezeCountBadge(count = uiState.devices.size, palette = palette)
                 }
                 Row(
@@ -367,9 +369,9 @@ fun BreezeUsageScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text("View All", style = BreezeLabelMd, color = palette.primaryText)
+                    Text(strings.bzUsageViewAll, style = BreezeLabelMd, color = palette.primaryText)
                     Icon(
-                        imageVector = Icons.Outlined.ChevronRight,
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                         contentDescription = null,
                         tint = palette.primaryText,
                         modifier = Modifier.size(16.dp),
@@ -386,11 +388,7 @@ fun BreezeUsageScreen(
             } else {
                 0.70f
             }
-            val bandEn = when (device.band) {
-                ConnectionBand.WIFI_5G -> "5 GHz Wi-Fi"
-                ConnectionBand.WIFI_24G -> "2.4 GHz Wi-Fi"
-                ConnectionBand.LAN -> "Ethernet"
-            }
+            val bandLabel = device.band.label(lang)
             val highlight = device.isQuotaLocked || device.isWarning80
 
             BreezeCard(
@@ -432,7 +430,7 @@ fun BreezeUsageScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${device.originalName} · $bandEn",
+                                text = "${device.originalName} · $bandLabel",
                                 style = BreezeLabelMd,
                                 color = palette.ink2,
                                 maxLines = 1,
@@ -447,7 +445,11 @@ fun BreezeUsageScreen(
                             color = if (highlight) palette.primaryText else palette.ink,
                         )
                         Text(
-                            text = if (quota != null) "of ${Formatters.formatData(quota)}" else "unlimited quota",
+                            text = if (quota != null) {
+                                if (isAr) "من ${Formatters.formatData(quota)}" else "of ${Formatters.formatData(quota)}"
+                            } else {
+                                strings.unlimited
+                            },
                             style = BreezeLabelSm,
                             color = palette.ink2,
                         )
@@ -485,15 +487,4 @@ private fun BreezeDotLegend(
         )
         Text(text = label, style = BreezeLabelSm, color = palette.ink2)
     }
-}
-
-internal fun appNameEn(app: TrackedApp): String = when (app) {
-    TrackedApp.YOUTUBE -> "YouTube"
-    TrackedApp.TIKTOK -> "TikTok"
-    TrackedApp.INSTAGRAM -> "Instagram"
-    TrackedApp.FACEBOOK -> "Facebook"
-    TrackedApp.NETFLIX -> "Netflix"
-    TrackedApp.SNAPCHAT -> "Snapchat"
-    TrackedApp.GAMING -> "Gaming"
-    TrackedApp.BROWSING -> "Browsing"
 }

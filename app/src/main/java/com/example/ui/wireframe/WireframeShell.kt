@@ -21,7 +21,6 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,9 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.AppThemeMode
@@ -42,9 +39,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * Exact 5-tab Wireframe shell matching the 6 attached vercel-ui HTML files verbatim.
- * Uses LTR direction so headers, chevrons, calendars, charts, and nav match the design 1:1.
- * Includes high-sensitivity, low-latency HorizontalPager navigation.
+ * Exact 5-tab Wireframe shell supporting RTL (Arabic) and LTR (English) directions
+ * with high-sensitivity, low-latency HorizontalPager navigation.
  */
 @Composable
 fun WireframeShell(
@@ -101,13 +97,12 @@ fun WireframeShell(
         }
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(wf.background),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(wf.background),
+        contentAlignment = Alignment.TopCenter,
+    ) {
             Scaffold(
                 containerColor = wf.background,
                 contentWindowInsets = WindowInsets.safeDrawing,
@@ -158,6 +153,8 @@ fun WireframeShell(
                             WfTab.DEVICES.index -> WireframeDevicesScreen(
                                 uiState = uiState,
                                 onOpenDevice = { mac -> detailMac = mac },
+                                onScanNetwork = viewModel::refreshAll,
+                                onOpenSettings = { selectTab(WfTab.SETTINGS.index) },
                                 onToggleTheme = toggleTheme,
                                 onStatusClick = { showStatusDialog = true },
                                 onAlertsClick = { showAlertsDialog = true },
@@ -193,6 +190,7 @@ fun WireframeShell(
                                 unreadAlertsCount = uiState.unreadAlertsCount,
                                 feedback = uiState.testFeedback,
                                 onSaveSettings = viewModel::saveSettings,
+                                onSelectLanguage = viewModel::setLanguage,
                                 onSelectDesignStyle = viewModel::setDesignStyle,
                                 onSelectThemeMode = viewModel::setThemeMode,
                                 onTestRouter = viewModel::testRouterConnection,
@@ -224,5 +222,4 @@ fun WireframeShell(
                 onDismiss = { showAlertsDialog = false },
             )
         }
-    }
 }

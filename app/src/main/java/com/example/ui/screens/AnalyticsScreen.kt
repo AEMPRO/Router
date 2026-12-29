@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AlertEventUi
 import com.example.data.model.AlertSeverity
+import com.example.data.model.AppLanguage
 import com.example.data.model.Formatters
 import com.example.data.model.UsagePeriod
 import com.example.ui.components.AppBreakdownBars
@@ -47,7 +48,6 @@ import com.example.ui.components.EmptyStateView
 import com.example.ui.components.GlowCard
 import com.example.ui.components.PeriodSegmentedControl
 import com.example.ui.components.RelativeTimeText
-import com.example.ui.theme.MonoMetricMedium
 import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.NetShieldUiState
 import kotlinx.coroutines.flow.StateFlow
@@ -62,6 +62,9 @@ fun AnalyticsScreen(
     onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
@@ -75,12 +78,12 @@ fun AnalyticsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "التحليلات والتقارير",
+                        text = strings.analyticsTitle,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "استهلاك الشبكة والتطبيقات وسجل تنبيهات الحصص",
+                        text = strings.analyticsSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -92,7 +95,7 @@ fun AnalyticsScreen(
                 ) {
                     Icon(
                         imageVector = if (isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = if (isDark) "الوضع النهاري" else "الوضع الليلي",
+                        contentDescription = strings.toggleThemeCd,
                         tint = MaterialTheme.colorScheme.secondary,
                     )
                 }
@@ -115,7 +118,7 @@ fun AnalyticsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "منحنى الاستهلاك (${uiState.selectedPeriod.labelAr})",
+                        text = "${strings.analyticsTimeline} (${uiState.selectedPeriod.label(lang)})",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -134,14 +137,14 @@ fun AnalyticsScreen(
         item {
             GlowCard {
                 Text(
-                    text = "أكثر التطبيقات استهلاكاً على الشبكة",
+                    text = strings.analyticsTopApps,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 if (uiState.networkAppBreakdown.isEmpty()) {
                     Text(
-                        text = "لا توجد بيانات استخدام مسجلة لهذه الفترة.",
+                        text = strings.chartNoAppData,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -155,14 +158,14 @@ fun AnalyticsScreen(
         item {
             GlowCard {
                 Text(
-                    text = "الاستهلاك حسب نوع الجهاز",
+                    text = strings.analyticsByDeviceType,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 if (uiState.deviceTypeBreakdown.isEmpty()) {
                     Text(
-                        text = "لا توجد بيانات أجهزة لهذه الفترة.",
+                        text = strings.analyticsNoQuotaData,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -180,7 +183,7 @@ fun AnalyticsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "سجل التنبيهات والأحداث",
+                    text = strings.analyticsAlertsLog,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -188,7 +191,7 @@ fun AnalyticsScreen(
                     TextButton(onClick = onMarkAllRead) {
                         Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.size(4.dp))
-                        Text("تعليم كمقروء")
+                        Text(strings.analyticsMarkAllRead)
                     }
                 }
             }
@@ -197,8 +200,8 @@ fun AnalyticsScreen(
         if (uiState.alerts.isEmpty()) {
             item {
                 EmptyStateView(
-                    title = "لا توجد تنبيهات",
-                    subtitle = "ستظهر هنا تنبيهات 80% وأحداث الفصل التلقائي عند 100%.",
+                    title = strings.analyticsNoAlerts,
+                    subtitle = if (isAr) "ستظهر هنا تنبيهات 80% وأحداث الفصل التلقائي عند 100%." else "80% quota warnings and 100% auto-lock events appear here.",
                     icon = Icons.Rounded.CheckCircle,
                 )
             }

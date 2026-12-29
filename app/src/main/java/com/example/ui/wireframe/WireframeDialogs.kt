@@ -38,12 +38,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AlertEventUi
+import com.example.data.model.AppLanguage
 import com.example.data.model.ConnectionSettings
 import com.example.data.model.DeviceType
 import com.example.data.model.DeviceUiModel
 import com.example.data.model.DnsProvider
 import com.example.data.model.Formatters
 import com.example.data.model.RouterConnectionStatus
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.TestFeedback
 
 @Composable
@@ -55,6 +57,9 @@ fun WfStatusDialog(
     onDismiss: () -> Unit,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = wf.card,
@@ -64,13 +69,21 @@ fun WfStatusDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.Wifi, contentDescription = null, tint = wf.foreground, modifier = Modifier.size(18.dp))
-                Text("Router Status", style = WfCardTitle, color = wf.foreground)
+                Text(strings.wfDialogStatusTitle, style = WfCardTitle, color = wf.foreground)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(status.routerModel, style = WfBodySm.copy(fontWeight = FontWeight.Medium), color = wf.foreground)
-                Text("5 GHz & 2.4 GHz online · $onlineCount active · $blockedCount blocked", style = WfXs, color = wf.mutedForeground)
+                Text(
+                    text = if (isAr) {
+                        "نطاق 5 GHz و 2.4 GHz متصل · $onlineCount نشط · $blockedCount محظور"
+                    } else {
+                        "5 GHz & 2.4 GHz online · $onlineCount active · $blockedCount blocked"
+                    },
+                    style = WfXs,
+                    color = wf.mutedForeground,
+                )
                 if (status.message.isNotBlank()) {
                     Text(status.message, style = WfXs, color = wf.mutedForeground)
                 }
@@ -78,12 +91,12 @@ fun WfStatusDialog(
         },
         confirmButton = {
             TextButton(onClick = { onRefresh(); onDismiss() }) {
-                Text("Refresh", color = wf.foreground, style = WfLabelSm)
+                Text(strings.refresh, color = wf.foreground, style = WfLabelSm)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = wf.mutedForeground, style = WfLabelSm)
+                Text(strings.close, color = wf.mutedForeground, style = WfLabelSm)
             }
         },
     )
@@ -96,6 +109,8 @@ fun WfAlertsDialog(
     onDismiss: () -> Unit,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = wf.card,
@@ -105,20 +120,20 @@ fun WfAlertsDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.Notifications, contentDescription = null, tint = wf.foreground, modifier = Modifier.size(18.dp))
-                Text("Alerts", style = WfCardTitle, color = wf.foreground)
+                Text(strings.wfDialogAlertsTitle, style = WfCardTitle, color = wf.foreground)
             }
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (alerts.isEmpty()) {
-                    Text("No recent alerts.", style = WfBodySm, color = wf.mutedForeground)
+                    Text(strings.wfDialogNoAlerts, style = WfBodySm, color = wf.mutedForeground)
                 } else {
                     alerts.take(5).forEachIndexed { idx, alert ->
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(alert.title, style = WfLabelSm, color = wf.foreground)
                             Text(alert.message, style = WfXs, color = wf.mutedForeground)
                             Text(
-                                Formatters.formatRelativeTime(alert.timestampEpochMs),
+                                Formatters.formatRelativeTime(alert.timestampEpochMs, lang = lang),
                                 style = WfXs,
                                 color = wf.mutedForeground,
                             )
@@ -132,12 +147,12 @@ fun WfAlertsDialog(
         },
         confirmButton = {
             TextButton(onClick = { onMarkAllRead(); onDismiss() }) {
-                Text("Mark Read", color = wf.foreground, style = WfLabelSm)
+                Text(strings.bzDialogMarkRead, color = wf.foreground, style = WfLabelSm)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = wf.mutedForeground, style = WfLabelSm)
+                Text(strings.close, color = wf.mutedForeground, style = WfLabelSm)
             }
         },
     )
@@ -152,6 +167,7 @@ fun <T> WfOptionPickerDialog(
     onDismiss: () -> Unit,
 ) {
     val wf = rememberWfPalette()
+    val strings = NetShieldThemeExt.strings
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = wf.card,
@@ -184,7 +200,7 @@ fun <T> WfOptionPickerDialog(
                             if (isSel) {
                                 Icon(
                                     imageVector = Icons.Outlined.Check,
-                                    contentDescription = "Selected",
+                                    contentDescription = strings.selectedCd,
                                     tint = wf.foreground,
                                     modifier = Modifier.size(16.dp),
                                 )
@@ -197,7 +213,7 @@ fun <T> WfOptionPickerDialog(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = wf.mutedForeground, style = WfLabelSm)
+                Text(strings.close, color = wf.mutedForeground, style = WfLabelSm)
             }
         },
     )
@@ -210,24 +226,26 @@ fun WfEditDeviceDialog(
     onSave: (String, DeviceType) -> Unit,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var name by remember { mutableStateOf(device.displayName) }
     var type by remember { mutableStateOf(device.deviceType) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = wf.card,
-        title = { Text("Edit Profile", style = WfCardTitle, color = wf.foreground) },
+        title = { Text(strings.bzDialogEditDeviceTitle, style = WfCardTitle, color = wf.foreground) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Device Name", style = WfXs) },
+                    label = { Text(strings.bzDialogDeviceNameLabel, style = WfXs) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Type", style = WfXs, color = wf.mutedForeground)
+                    Text(strings.bzDialogDeviceTypeLabel, style = WfXs, color = wf.mutedForeground)
                     DeviceType.entries.chunked(3).forEach { chunk ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -248,7 +266,7 @@ fun WfEditDeviceDialog(
                                         modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text(t.name.lowercase().replace('_', ' '), style = WfXs, color = wf.foreground, maxLines = 1)
+                                        Text(t.label(lang), style = WfXs, color = wf.foreground, maxLines = 1)
                                     }
                                 }
                             }
@@ -259,12 +277,12 @@ fun WfEditDeviceDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(name.trim().ifEmpty { device.originalName }, type) }) {
-                Text("Save", color = wf.foreground, style = WfLabelSm)
+                Text(strings.save, color = wf.foreground, style = WfLabelSm)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = wf.mutedForeground, style = WfLabelSm)
+                Text(strings.cancel, color = wf.mutedForeground, style = WfLabelSm)
             }
         },
     )
@@ -278,8 +296,10 @@ fun WfApplyScheduleDialog(
     onSave: (mac: String, daysMask: Int, startMin: Int, endMin: Int, label: String) -> Unit,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var selectedMac by remember { mutableStateOf(devices.firstOrNull()?.mac.orEmpty()) }
-    var label by remember { mutableStateOf("Bedtime Rule") }
+    var label by remember(lang) { mutableStateOf(strings.bzDialogDefaultBedtime) }
     var startHour by remember { mutableIntStateOf(8) }
     var endHour by remember { mutableIntStateOf(21) }
     var daysMask by remember { mutableIntStateOf(1 shl defaultDayBit) }
@@ -287,18 +307,18 @@ fun WfApplyScheduleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = wf.card,
-        title = { Text("Apply Schedule", style = WfCardTitle, color = wf.foreground) },
+        title = { Text(strings.wfDialogApplySchedule, style = WfCardTitle, color = wf.foreground) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("Rule Label", style = WfXs) },
+                    label = { Text(strings.wfDialogScheduleLabel, style = WfXs) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (devices.isNotEmpty()) {
-                    Text("Device", style = WfXs, color = wf.mutedForeground)
+                    Text(strings.bzDialogDeviceSelect, style = WfXs, color = wf.mutedForeground)
                     devices.take(3).forEach { dev ->
                         val isSel = selectedMac == dev.mac
                         Surface(
@@ -333,8 +353,12 @@ fun WfApplyScheduleDialog(
                         border = BorderStroke(1.dp, wf.border),
                     ) {
                         Column(modifier = Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Start", style = WfXs, color = wf.mutedForeground)
-                            Text(String.format("%02d:00", startHour), style = WfLabelSm, color = wf.foreground)
+                            Text(strings.bzDialogStart, style = WfXs, color = wf.mutedForeground)
+                            Text(
+                                Formatters.formatClockMinutes(startHour * 60, lang),
+                                style = WfLabelSm,
+                                color = wf.foreground,
+                            )
                         }
                     }
                     Surface(
@@ -347,8 +371,12 @@ fun WfApplyScheduleDialog(
                         border = BorderStroke(1.dp, wf.border),
                     ) {
                         Column(modifier = Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("End", style = WfXs, color = wf.mutedForeground)
-                            Text(String.format("%02d:00", endHour), style = WfLabelSm, color = wf.foreground)
+                            Text(strings.bzDialogEnd, style = WfXs, color = wf.mutedForeground)
+                            Text(
+                                Formatters.formatClockMinutes(endHour * 60, lang),
+                                style = WfLabelSm,
+                                color = wf.foreground,
+                            )
                         }
                     }
                 }
@@ -356,7 +384,7 @@ fun WfApplyScheduleDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    listOf("S", "S", "M", "T", "W", "T", "F").forEachIndexed { bit, lbl ->
+                    Formatters.dayLabelsShort(lang).forEachIndexed { bit, lbl ->
                         val active = (daysMask and (1 shl bit)) != 0
                         Box(
                             modifier = Modifier
@@ -371,6 +399,7 @@ fun WfApplyScheduleDialog(
                                 lbl,
                                 style = WfXs.copy(fontWeight = if (active) FontWeight.Bold else FontWeight.Normal),
                                 color = if (active) wf.foreground else wf.mutedForeground,
+                                maxLines = 1,
                             )
                         }
                     }
@@ -385,12 +414,12 @@ fun WfApplyScheduleDialog(
                     }
                 },
             ) {
-                Text("Apply", color = wf.foreground, style = WfLabelSm)
+                Text(strings.apply, color = wf.foreground, style = WfLabelSm)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = wf.mutedForeground, style = WfLabelSm)
+                Text(strings.cancel, color = wf.mutedForeground, style = WfLabelSm)
             }
         },
     )
@@ -405,6 +434,7 @@ fun WfRouterSettingsDialog(
     onDismiss: () -> Unit,
 ) {
     val wf = rememberWfPalette()
+    val strings = NetShieldThemeExt.strings
     var host by remember { mutableStateOf(settings.routerHost) }
     var user by remember { mutableStateOf(settings.routerUsername) }
     var pass by remember { mutableStateOf(settings.routerPassword) }
@@ -412,15 +442,15 @@ fun WfRouterSettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = wf.card,
-        title = { Text("Superuser Access", style = WfCardTitle, color = wf.foreground) },
+        title = { Text(strings.bzSettingsSuperuserAccess, style = WfCardTitle, color = wf.foreground) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = host, onValueChange = { host = it }, label = { Text("Router IP", style = WfXs) }, singleLine = true)
-                OutlinedTextField(value = user, onValueChange = { user = it }, label = { Text("Username", style = WfXs) }, singleLine = true)
+                OutlinedTextField(value = host, onValueChange = { host = it }, label = { Text(strings.wfDialogRouterIp, style = WfXs) }, singleLine = true)
+                OutlinedTextField(value = user, onValueChange = { user = it }, label = { Text(strings.settingsUsernameLabel, style = WfXs) }, singleLine = true)
                 OutlinedTextField(
                     value = pass,
                     onValueChange = { pass = it },
-                    label = { Text("Password", style = WfXs) },
+                    label = { Text(strings.settingsPasswordLabel, style = WfXs) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                 )
@@ -435,18 +465,18 @@ fun WfRouterSettingsDialog(
                 TextButton(onClick = {
                     onTest(settings.copy(routerHost = host.trim(), routerUsername = user.trim(), routerPassword = pass))
                 }) {
-                    Text(if (feedback.isTestingRouter) "Testing..." else "Test", color = wf.mutedForeground, style = WfLabelSm)
+                    Text(if (feedback.isTestingRouter) strings.settingsTesting else strings.wfDialogTest, color = wf.mutedForeground, style = WfLabelSm)
                 }
                 TextButton(onClick = {
                     onSave(settings.copy(routerHost = host.trim(), routerUsername = user.trim(), routerPassword = pass))
                 }) {
-                    Text("Save", color = wf.foreground, style = WfLabelSm)
+                    Text(strings.save, color = wf.foreground, style = WfLabelSm)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = wf.mutedForeground, style = WfLabelSm)
+                Text(strings.cancel, color = wf.mutedForeground, style = WfLabelSm)
             }
         },
     )
@@ -461,6 +491,8 @@ fun WfDnsSettingsDialog(
     onDismiss: () -> Unit,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
     var provider by remember { mutableStateOf(settings.dnsProvider) }
     var profileId by remember { mutableStateOf(settings.nextDnsProfileId) }
     var apiKey by remember { mutableStateOf(settings.nextDnsApiKey) }
@@ -468,7 +500,7 @@ fun WfDnsSettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = wf.card,
-        title = { Text("DNS Provider", style = WfCardTitle, color = wf.foreground) },
+        title = { Text(strings.wfDialogDnsTitle, style = WfCardTitle, color = wf.foreground) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -485,24 +517,21 @@ fun WfDnsSettingsDialog(
                         ) {
                             Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                                 Text(
-                                    when (p) {
-                                        DnsProvider.NONE -> "None"
-                                        DnsProvider.NEXTDNS -> "NextDNS"
-                                        DnsProvider.ADGUARD_HOME -> "AdGuard"
-                                    },
+                                    p.label(lang),
                                     style = WfXs,
                                     color = wf.foreground,
+                                    maxLines = 1,
                                 )
                             }
                         }
                     }
                 }
                 if (provider == DnsProvider.NEXTDNS) {
-                    OutlinedTextField(value = profileId, onValueChange = { profileId = it }, label = { Text("Profile ID", style = WfXs) }, singleLine = true)
+                    OutlinedTextField(value = profileId, onValueChange = { profileId = it }, label = { Text(strings.settingsNextDnsProfileId, style = WfXs) }, singleLine = true)
                     OutlinedTextField(
                         value = apiKey,
                         onValueChange = { apiKey = it },
-                        label = { Text("API Key", style = WfXs) },
+                        label = { Text(strings.settingsNextDnsApiKey, style = WfXs) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                     )
@@ -518,19 +547,19 @@ fun WfDnsSettingsDialog(
                     TextButton(onClick = {
                         onTest(settings.copy(dnsProvider = provider, nextDnsProfileId = profileId.trim(), nextDnsApiKey = apiKey.trim()))
                     }) {
-                        Text(if (feedback.isTestingDns) "Testing..." else "Test", color = wf.mutedForeground, style = WfLabelSm)
+                        Text(if (feedback.isTestingDns) strings.settingsTesting else strings.wfDialogTest, color = wf.mutedForeground, style = WfLabelSm)
                     }
                 }
                 TextButton(onClick = {
                     onSave(settings.copy(dnsProvider = provider, nextDnsProfileId = profileId.trim(), nextDnsApiKey = apiKey.trim()))
                 }) {
-                    Text("Save", color = wf.foreground, style = WfLabelSm)
+                    Text(strings.save, color = wf.foreground, style = WfLabelSm)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = wf.mutedForeground, style = WfLabelSm)
+                Text(strings.cancel, color = wf.mutedForeground, style = WfLabelSm)
             }
         },
     )

@@ -15,6 +15,16 @@ import com.example.data.model.TrackedApp
 
 object PreviewDataSeeder {
 
+    val PREVIEW_MACS: List<String> = listOf(
+        "A4:83:E7:21:4B:10",
+        "3C:22:FB:98:C2:04",
+        "88:66:5A:14:9E:77",
+        "D8:3B:BF:09:7A:33",
+        "F0:18:98:41:55:21",
+        "70:20:84:6D:02:9F",
+        "B8:27:EB:A0:3F:12",
+    )
+
     fun seedDevices(now: Long = System.currentTimeMillis()): List<DeviceEntity> = listOf(
         DeviceEntity(
             mac = "A4:83:E7:21:4B:10",

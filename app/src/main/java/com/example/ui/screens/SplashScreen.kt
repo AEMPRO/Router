@@ -41,13 +41,13 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.ui.theme.NetShieldThemeExt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -101,6 +101,7 @@ fun SplashScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val strings = NetShieldThemeExt.strings
             val previewPainter = if (LocalInspectionMode.current) {
                 painterResource(R.drawable.ic_netshield_icon_1798552478108)
             } else {
@@ -108,7 +109,7 @@ fun SplashScreen(
             }
             AsyncImage(
                 model = R.drawable.ic_netshield_icon_1798552478108,
-                contentDescription = stringResource(R.string.app_name),
+                contentDescription = strings.appTitle,
                 placeholder = previewPainter,
                 error = previewPainter,
                 contentScale = ContentScale.Crop,
@@ -117,7 +118,7 @@ fun SplashScreen(
                     .clip(RoundedCornerShape(14.dp)),
             )
             Text(
-                text = stringResource(R.string.app_name),
+                text = strings.appTitle,
                 style = MaterialTheme.typography.displaySmall.copy(
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,

@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.model.AppLanguage
 import com.example.data.model.BreezeAccent
 import com.example.data.model.DeviceType
 import com.example.ui.theme.BreezeDarkBackground
@@ -116,9 +117,9 @@ import com.example.ui.theme.BreezeLightSurface2
 import com.example.ui.theme.BreezeLightTertiary
 import com.example.ui.theme.BreezeLightTertiarySoft
 import com.example.ui.theme.BreezeLightWarning
-import com.example.ui.theme.FigtreeFontFamily
 import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.theme.breezeAccentColors
+import com.example.ui.theme.breezeFontFamily
 
 @Immutable
 data class BreezePalette(
@@ -215,95 +216,143 @@ fun rememberBreezePalette(accent: BreezeAccent = BreezeAccent.ORANGE): BreezePal
     }
 }
 
-// Typography tokens matching the Breeze HTML specification
-val BreezeDisplayMobile = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 30.sp,
-    lineHeight = 36.sp,
-    letterSpacing = (-0.4).sp,
-)
+// Typography tokens matching the Breeze specification (Readex Pro in Arabic / Figtree in English)
+val BreezeDisplayMobile: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.Bold,
+            fontSize = 30.sp,
+            lineHeight = if (isAr) 40.sp else 36.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.4).sp,
+        )
+    }
 
-val BreezeHeadlineLg = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 28.sp,
-    lineHeight = 34.sp,
-    letterSpacing = (-0.3).sp,
-    fontFeatureSettings = "tnum",
-)
+val BreezeHeadlineLg: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = if (isAr) 38.sp else 34.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.3).sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-val BreezeHeadlineMd = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 22.sp,
-    lineHeight = 28.sp,
-    letterSpacing = (-0.2).sp,
-    fontFeatureSettings = "tnum",
-)
+val BreezeHeadlineMd: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            lineHeight = if (isAr) 30.sp else 28.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.2).sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-val BreezeTitleLg = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 18.sp,
-    lineHeight = 24.sp,
-    letterSpacing = (-0.1).sp,
-    fontFeatureSettings = "tnum",
-)
+val BreezeTitleLg: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 18.sp,
+            lineHeight = if (isAr) 26.sp else 24.sp,
+            letterSpacing = if (isAr) 0.sp else (-0.1).sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-val BreezeTitleMd = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 16.sp,
-    lineHeight = 22.sp,
-    fontFeatureSettings = "tnum",
-)
+val BreezeTitleMd: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            lineHeight = if (isAr) 24.sp else 22.sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-val BreezeBodyMd = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.Normal,
-    fontSize = 14.sp,
-    lineHeight = 20.sp,
-)
+val BreezeBodyMd: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            lineHeight = if (isAr) 22.sp else 20.sp,
+        )
+    }
 
-val BreezeLabelLg = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-    lineHeight = 18.sp,
-    fontFeatureSettings = "tnum",
-)
+val BreezeLabelLg: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            lineHeight = if (isAr) 20.sp else 18.sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-val BreezeLabelMd = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 0.1.sp,
-    fontFeatureSettings = "tnum",
-)
+val BreezeLabelMd: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 12.sp,
+            lineHeight = if (isAr) 18.sp else 16.sp,
+            letterSpacing = if (isAr) 0.sp else 0.1.sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
-val BreezeLabelSm = TextStyle(
-    fontFamily = FigtreeFontFamily,
-    fontWeight = FontWeight.Medium,
-    fontSize = 12.sp,
-    lineHeight = 14.sp,
-    letterSpacing = 0.2.sp,
-    fontFeatureSettings = "tnum",
-)
+val BreezeLabelSm: TextStyle
+    @Composable get() {
+        val lang = NetShieldThemeExt.language
+        val isAr = lang == AppLanguage.ARABIC
+        return TextStyle(
+            fontFamily = breezeFontFamily(lang),
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            lineHeight = if (isAr) 16.sp else 14.sp,
+            letterSpacing = if (isAr) 0.sp else 0.2.sp,
+            fontFeatureSettings = "tnum",
+        )
+    }
 
 enum class BreezeTab(
     val index: Int,
-    val label: String,
+    val labelAr: String,
+    val labelEn: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val testTag: String,
 ) {
-    DEVICES(0, "Devices", Icons.Filled.Devices, Icons.Outlined.Devices, "breeze_nav_devices"),
-    SCHEDULES(1, "Schedules", Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth, "breeze_nav_schedules"),
-    USAGE(2, "Usage", Icons.Filled.BarChart, Icons.Outlined.BarChart, "breeze_nav_usage"),
-    PROFILE(3, "Profile", Icons.Filled.Person, Icons.Outlined.Person, "breeze_nav_profile"),
-    SETTINGS(4, "Settings", Icons.Filled.Settings, Icons.Outlined.Settings, "breeze_nav_settings"),
+    DEVICES(0, "الأجهزة", "Devices", Icons.Filled.Devices, Icons.Outlined.Devices, "breeze_nav_devices"),
+    SCHEDULES(1, "الجدولة", "Schedules", Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth, "breeze_nav_schedules"),
+    USAGE(2, "الاستهلاك", "Usage", Icons.Filled.BarChart, Icons.Outlined.BarChart, "breeze_nav_usage"),
+    PROFILE(3, "الحساب", "Profile", Icons.Filled.Person, Icons.Outlined.Person, "breeze_nav_profile"),
+    SETTINGS(4, "الإعدادات", "Settings", Icons.Filled.Settings, Icons.Outlined.Settings, "breeze_nav_settings");
+
+    fun label(lang: AppLanguage): String = if (lang == AppLanguage.ARABIC) labelAr else labelEn
 }
 
 fun breezeDeviceIcon(type: DeviceType): ImageVector = when (type) {
@@ -330,6 +379,7 @@ fun BreezeTopBar(
     palette: BreezePalette,
     modifier: Modifier = Modifier,
 ) {
+    val strings = NetShieldThemeExt.strings
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -350,7 +400,7 @@ fun BreezeTopBar(
                 if (showBack) {
                     BreezeCircleIconButton(
                         icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back to Devices",
+                        contentDescription = strings.back,
                         onClick = onBack,
                         palette = palette,
                         tag = "breeze_header_back",
@@ -379,14 +429,14 @@ fun BreezeTopBar(
             ) {
                 BreezeCircleIconButton(
                     icon = if (palette.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                    contentDescription = "Toggle Light or Dark mode",
+                    contentDescription = strings.toggleThemeCd,
                     onClick = onToggleTheme,
                     palette = palette,
                     tag = "breeze_header_theme_toggle",
                 )
                 BreezeCircleIconButton(
                     icon = Icons.Outlined.Router,
-                    contentDescription = "Status",
+                    contentDescription = strings.bzHeaderRouterStatusCd,
                     onClick = onStatusClick,
                     palette = palette,
                     dotColor = if (isRouterConnected) palette.success else palette.danger,
@@ -394,7 +444,7 @@ fun BreezeTopBar(
                 )
                 BreezeCircleIconButton(
                     icon = Icons.Outlined.Notifications,
-                    contentDescription = "Alerts",
+                    contentDescription = strings.bzHeaderAlertsCd,
                     onClick = onAlertsClick,
                     palette = palette,
                     dotColor = if (unreadAlertsCount > 0) palette.danger else null,
@@ -464,6 +514,7 @@ fun BreezeBottomNavBar(
     palette: BreezePalette,
     modifier: Modifier = Modifier,
 ) {
+    val lang = NetShieldThemeExt.language
     val selectedIdx by remember(selectedTabProvider) {
         derivedStateOf { selectedTabProvider() }
     }
@@ -482,6 +533,7 @@ fun BreezeBottomNavBar(
             BreezeTab.entries.forEach { tab ->
                 val selected = selectedIdx == tab.index
                 val tint = if (selected) palette.primaryText else palette.ink2
+                val label = tab.label(lang)
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -500,12 +552,12 @@ fun BreezeBottomNavBar(
                 ) {
                     Icon(
                         imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                        contentDescription = tab.label,
+                        contentDescription = label,
                         tint = tint,
                         modifier = Modifier.size(22.dp),
                     )
                     Text(
-                        text = tab.label,
+                        text = label,
                         style = BreezeLabelSm.copy(
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         ),

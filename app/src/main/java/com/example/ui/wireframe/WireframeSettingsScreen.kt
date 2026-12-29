@@ -15,11 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,16 +39,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AppDesignStyle
+import com.example.data.model.AppLanguage
 import com.example.data.model.AppMode
 import com.example.data.model.AppThemeMode
 import com.example.data.model.ConnectionSettings
 import com.example.data.model.DnsProvider
+import com.example.ui.theme.NetShieldThemeExt
 import com.example.ui.viewmodel.TestFeedback
 
 /**
  * Faithful implementation of `settings_c5a533b6.html`, keeping the flat hairline-separated
- * top switch rows and grouped "System Preferences" card — including live Design Style & Theme
- * Mode switchers so users can return to Default or toggle Dark/Light anytime.
+ * top switch rows and grouped "System Preferences" card — including live Language, Design Style &
+ * Theme Mode switchers.
  */
 @Composable
 fun WireframeSettingsScreen(
@@ -56,6 +59,7 @@ fun WireframeSettingsScreen(
     unreadAlertsCount: Int,
     feedback: TestFeedback,
     onSaveSettings: (ConnectionSettings) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onSelectDesignStyle: (AppDesignStyle) -> Unit,
     onSelectThemeMode: (AppThemeMode) -> Unit,
     onTestRouter: (ConnectionSettings) -> Unit,
@@ -66,7 +70,11 @@ fun WireframeSettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val wf = rememberWfPalette()
+    val lang = NetShieldThemeExt.language
+    val strings = NetShieldThemeExt.strings
+    val isAr = lang == AppLanguage.ARABIC
     var firmwareCheckEnabled by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
     var showDesignDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showRouterDialog by remember { mutableStateOf(false) }
@@ -74,7 +82,7 @@ fun WireframeSettingsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         WfTopHeader(
-            title = "Settings",
+            title = strings.navSettings,
             unreadAlertsCount = unreadAlertsCount,
             onToggleTheme = onToggleTheme,
             onStatusClick = onStatusClick,
@@ -89,11 +97,11 @@ fun WireframeSettingsScreen(
                 Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                     WfFlatSwitchRow(
                         icon = Icons.Outlined.Shield,
-                        title = "Superuser Login",
+                        title = strings.bzSettingsSuperuserLogin,
                         subtitle = if (settings.mode == AppMode.LIVE) {
-                            "Admin session initiated from ${settings.routerHost}"
+                            "${strings.bzSettingsAdminSession} ${settings.routerHost}"
                         } else {
-                            "Preview mode active (${settings.routerHost})"
+                            "${strings.bzSettingsPreviewSession} ${settings.routerHost}"
                         },
                         checked = settings.mode == AppMode.LIVE,
                         onCheckedChange = { live ->
@@ -108,8 +116,8 @@ fun WireframeSettingsScreen(
                     )
                     WfFlatSwitchRow(
                         icon = Icons.Outlined.Memory,
-                        title = "Firmware Check",
-                        subtitle = "ZXHN H188A V1.0 up to date",
+                        title = strings.bzSettingsFirmwareCheck,
+                        subtitle = strings.bzSettingsFirmwareUpToDate,
                         checked = firmwareCheckEnabled,
                         onCheckedChange = { firmwareCheckEnabled = it },
                         tag = "wf_settings_firmware_switch",
@@ -121,8 +129,8 @@ fun WireframeSettingsScreen(
                     )
                     WfFlatSwitchRow(
                         icon = Icons.Outlined.Tune,
-                        title = "Quota Enforcements",
-                        subtitle = "$devicesCount connected devices monitored",
+                        title = strings.bzSettingsQuotaEnforcements,
+                        subtitle = "$devicesCount ${strings.bzSettingsDevicesMonitored}",
                         checked = settings.notificationsEnabled,
                         onCheckedChange = { enabled ->
                             onSaveSettings(settings.copy(notificationsEnabled = enabled))
@@ -139,17 +147,27 @@ fun WireframeSettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = "System Preferences",
+                            text = strings.bzSettingsSysPrefs,
                             style = WfCardTitle,
                             color = wf.foreground,
                         )
                         Spacer(modifier = Modifier.height(2.dp))
 
                         WfPreferenceRow(
+                            icon = Icons.Outlined.Translate,
+                            label = strings.wfSettingsLanguage,
+                            description = strings.bzSettingsLanguageSub,
+                            value = settings.language.label(lang),
+                            onClick = { showLanguageDialog = true },
+                            tag = "wf_pref_language",
+                        )
+                        HorizontalDivider(thickness = 1.dp, color = wf.border)
+
+                        WfPreferenceRow(
                             icon = Icons.Outlined.Palette,
-                            label = "Design Style",
-                            description = "Switch between Default, wireframe, and breeze UI",
-                            value = settings.designStyle.labelAr,
+                            label = strings.wfSettingsDesignStyle,
+                            description = strings.wfSettingsDesignSub,
+                            value = settings.designStyle.label(lang),
                             onClick = { showDesignDialog = true },
                             tag = "wf_pref_design_style",
                         )
@@ -157,13 +175,13 @@ fun WireframeSettingsScreen(
 
                         WfPreferenceRow(
                             icon = Icons.Outlined.Settings,
-                            label = "Color Mode",
-                            description = "Dark, Light, or follow system appearance",
-                            value = when (settings.themeMode) {
-                                AppThemeMode.DARK -> "Dark"
-                                AppThemeMode.LIGHT -> "Light"
-                                AppThemeMode.SYSTEM -> "System"
+                            label = strings.settingsThemeTitle,
+                            description = if (isAr) {
+                                "داكن، فاتح، أو حسب مظهر النظام"
+                            } else {
+                                "Dark, Light, or follow system appearance"
                             },
+                            value = settings.themeMode.label(lang),
                             onClick = { showThemeDialog = true },
                             tag = "wf_pref_theme_mode",
                         )
@@ -171,9 +189,9 @@ fun WireframeSettingsScreen(
 
                         WfPreferenceRow(
                             icon = Icons.Outlined.Settings,
-                            label = "Superuser Access",
-                            description = "Admin user credentials for ${settings.routerHost}",
-                            value = if (settings.mode == AppMode.LIVE) "Enabled" else "Preview",
+                            label = strings.bzSettingsSuperuserAccess,
+                            description = "${strings.bzSettingsAdminCredsFor} ${settings.routerHost}",
+                            value = if (settings.mode == AppMode.LIVE) strings.bzSettingsEnabled else strings.bzSettingsPreview,
                             onClick = { showRouterDialog = true },
                             tag = "wf_pref_router",
                         )
@@ -181,8 +199,8 @@ fun WireframeSettingsScreen(
 
                         WfPreferenceRow(
                             icon = Icons.Outlined.Settings,
-                            label = "Dual-Band Operation",
-                            description = "DNS provider & network status: Optimal",
+                            label = strings.bzSettingsDualBandOp,
+                            description = strings.bzSettingsDualBandOnlineHint,
                             value = when (settings.dnsProvider) {
                                 DnsProvider.NONE -> "5 GHz & 2.4 GHz"
                                 DnsProvider.NEXTDNS -> "NextDNS"
@@ -195,8 +213,8 @@ fun WireframeSettingsScreen(
 
                         WfPreferenceRow(
                             icon = Icons.Outlined.Settings,
-                            label = "Firmware Version",
-                            description = "ZXHN H188A V1.0 software build",
+                            label = strings.bzSettingsFirmwareVersion,
+                            description = strings.bzSettingsFirmwareSub,
                             value = "V1.0",
                             onClick = onStatusClick,
                             tag = "wf_pref_firmware",
@@ -207,14 +225,25 @@ fun WireframeSettingsScreen(
         }
     }
 
+    if (showLanguageDialog) {
+        WfOptionPickerDialog(
+            title = strings.wfSettingsLanguage,
+            options = AppLanguage.entries.map { it to it.label(lang) },
+            selected = settings.language,
+            onSelect = { selectedLang ->
+                onSelectLanguage(selectedLang)
+                showLanguageDialog = false
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
     if (showDesignDialog) {
         WfOptionPickerDialog(
-            title = "Design Style",
-            options = listOf(
-                AppDesignStyle.DEFAULT to "الافتراضي — Original dark tech layout",
-                AppDesignStyle.WIREFRAME to "wireframe — Minimalist monochrome UI",
-                AppDesignStyle.BREEZE to "breeze — Vibrant Light/Dark with 8 accents",
-            ),
+            title = strings.wfSettingsDesignStyle,
+            options = AppDesignStyle.entries.map {
+                it to "${it.label(lang)} — ${it.description(lang)}"
+            },
             selected = settings.designStyle,
             onSelect = { style ->
                 onSelectDesignStyle(style)
@@ -226,12 +255,8 @@ fun WireframeSettingsScreen(
 
     if (showThemeDialog) {
         WfOptionPickerDialog(
-            title = "Color Mode",
-            options = listOf(
-                AppThemeMode.DARK to "Dark (#0A0A0A)",
-                AppThemeMode.LIGHT to "Light (#FFFFFF)",
-                AppThemeMode.SYSTEM to "System Default",
-            ),
+            title = strings.settingsThemeTitle,
+            options = AppThemeMode.entries.map { it to it.label(lang) },
             selected = settings.themeMode,
             onSelect = { mode ->
                 onSelectThemeMode(mode)
@@ -370,7 +395,7 @@ private fun WfPreferenceRow(
                 maxLines = 1,
             )
             Icon(
-                imageVector = Icons.Outlined.ChevronRight,
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null,
                 tint = wf.mutedForeground,
                 modifier = Modifier.size(16.dp),
