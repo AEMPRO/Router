@@ -59,7 +59,14 @@ jobs:
         run: |
           APK="$(find app/build/outputs/apk -name '*.apk' -print -quit)"
           test -n "$APK"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_DIR/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner was not found. ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+            find "$SDK_DIR" -maxdepth 4 -type f -name apksigner -print 2>/dev/null || true
+            exit 1
+          fi
+          echo "Verifying APK with: $APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload APK
