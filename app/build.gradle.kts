@@ -54,6 +54,13 @@ android {
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
     }
+    // CI-friendly release variant that deliberately produces an unsigned APK.
+    // Keep the regular release signing configuration above unchanged for AI Studio.
+    create("unsignedRelease") {
+      initWith(getByName("release"))
+      signingConfig = null
+      matchingFallbacks += listOf("release")
+    }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
