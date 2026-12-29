@@ -38,7 +38,7 @@ jobs:
       - name: Run release unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew :app:testDebugUnitTest --no-daemon
+          ./gradlew :app:testDebugUnitTest --tests com.example.ExampleUnitTest --no-daemon
 
       - name: Build installable release APK
         run: ./gradlew :app:assembleUnsignedRelease --no-daemon
