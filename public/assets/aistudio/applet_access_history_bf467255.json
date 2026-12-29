@@ -1,0 +1,14 @@
+{
+  "applets": [{
+    "lastAccessTime": "2026-12-29T14:26:10.616966Z",
+    "firstAccessTime": "2026-12-29T14:26:10.616966Z",
+    "source": {
+      "sourceType": "SPANNER",
+      "spanner": {
+        "id": "c13b1e23-2975-4634-9eac-b827bdb57a26"
+      }
+    },
+    "name": "درع الشبكة",
+    "description": "تطبيق تحكم متكامل في راوتر ZTE ZXHN H188A لإدارة الأجهزة والحصص وحظر التطبيقات عبر NextDNS وAdGuard Home"
+  }]
+}

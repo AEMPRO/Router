@@ -1,0 +1,1591 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZXHN H188A — All Screens (Light &amp; Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F44C26',
+        'accent-amber': '#FFC900',
+        'accent-green': '#10B956',
+        'accent-blue': '#1677F2',
+        'accent-navy': '#003893',
+        'accent-purple': '#7C4DFF',
+        'accent-pink': '#F01E6E',
+        'accent-charcoal': '#111214',
+        'light-primary': '#F44C26',
+        'light-on-primary': '#212121',
+        'light-primary-soft': '#FFEEEA',
+        'light-on-primary-soft': '#C32C00',
+        'light-secondary': '#2C86D0',
+        'light-on-secondary': '#191919',
+        'light-secondary-soft': '#E6F2FF',
+        'light-on-secondary-soft': '#0C5D99',
+        'light-tertiary': '#00AE96',
+        'light-on-tertiary': '#333333',
+        'light-tertiary-soft': '#D2FBF1',
+        'light-on-tertiary-soft': '#00695A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#181A1C',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#181A1C',
+        'light-surface-2': '#F3F5F7',
+        'light-on-surface-2': '#181A1C',
+        'light-ink': '#181A1C',
+        'light-ink-2': '#66686D',
+        'light-line': '#E2E4E7',
+        'light-inverse': '#1C1E20',
+        'light-on-inverse': '#FFFFFF',
+        'light-success': '#159A49',
+        'light-on-success': '#1F1F1F',
+        'light-warning': '#C97D00',
+        'light-on-warning': '#282828',
+        'light-danger': '#D32F34',
+        'light-on-danger': '#FFFFFF',
+        'dark-primary': '#F44C26',
+        'dark-on-primary': '#212121',
+        'dark-primary-soft': '#4A241B',
+        'dark-on-primary-soft': '#FFC9BB',
+        'dark-secondary': '#6AB1F3',
+        'dark-on-secondary': '#171819',
+        'dark-secondary-soft': '#1B3248',
+        'dark-on-secondary-soft': '#B8DCFF',
+        'dark-tertiary': '#4BCFB6',
+        'dark-on-tertiary': '#171819',
+        'dark-tertiary-soft': '#0C3930',
+        'dark-on-tertiary-soft': '#93EBD7',
+        'dark-background': '#101112',
+        'dark-on-background': '#F5F6F8',
+        'dark-surface': '#1C1D1E',
+        'dark-on-surface': '#F5F6F8',
+        'dark-surface-2': '#252628',
+        'dark-on-surface-2': '#F5F6F8',
+        'dark-ink': '#F5F6F8',
+        'dark-ink-2': '#A9ABAF',
+        'dark-line': '#313336',
+        'dark-inverse': '#E7E8EB',
+        'dark-on-inverse': '#171819',
+        'dark-success': '#60CB7C',
+        'dark-on-success': '#171819',
+        'dark-warning': '#F5B34C',
+        'dark-on-warning': '#171819',
+        'dark-danger': '#F86F69',
+        'dark-on-danger': '#171819',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Figtree"', 'sans-serif'],
+        'headline': ['"Figtree"', 'sans-serif'],
+        'title': ['"Figtree"', 'sans-serif'],
+        'body': ['"Figtree"', 'sans-serif'],
+        'label': ['"Figtree"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-ink dark:text-dark-ink font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-background dark:bg-dark-background text-light-ink dark:text-dark-ink flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Unified App Bar -->
+    <header class="sticky top-0 z-20 bg-light-background dark:bg-dark-background border-b border-light-line dark:border-dark-line px-page-margin pt-4 pb-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="header-back" type="button" aria-label="Back to Devices" hidden class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <h1 id="header-title" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-light-ink dark:text-dark-ink">Devices</h1>
+          <span id="header-subtitle" data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">ZXHN H188A</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="header-theme-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle Light or Dark mode" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+          <span id="header-theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Status" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">router</span>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-light-success dark:bg-dark-success"></span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Alerts" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- All 6 Screens -->
+    <main class="flex-1 px-page-margin pt-gutter-md pb-24">
+      <section data-view="devices" class="flex flex-col gap-section">
+        <!-- 1. Stat Tiles (2x2 Grid) -->
+      <section aria-label="Network summary" class="grid grid-cols-2 gap-3 items-stretch">
+        <!-- Tile 1 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Online Devices</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-tertiary-soft dark:text-dark-success tabular-nums">+2</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">14</p>
+            <svg width="44" height="18" viewBox="0 0 44 18" fill="none" aria-hidden="true" class="shrink-0">
+              <polyline points="2,14 11,11 20,13 29,6 42,3" stroke="#60CB7C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">vs yesterday</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 32 max</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 44%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 2 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Data Today</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-soft dark:text-dark-primary tabular-nums">+15%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">48.5 GB</p>
+            <svg width="44" height="18" viewBox="0 0 44 18" fill="none" aria-hidden="true" class="shrink-0">
+              <polyline points="2,15 11,12 20,9 29,11 42,4" stroke="#F44C26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">vs average</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">100 GB cap</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 48%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 3 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Blocked Apps</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">0</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">3</p>
+            <svg width="44" height="18" viewBox="0 0 44 18" fill="none" aria-hidden="true" class="shrink-0">
+              <polyline points="2,9 14,9 28,9 42,9" stroke="#6AB1F3" stroke-width="2" stroke-linecap="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">unchanged</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Active rules</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-secondary dark:bg-dark-secondary rounded-full" style="width: 100%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 4 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Schedules</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-tertiary-soft dark:text-dark-tertiary tabular-nums">1</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">3</p>
+            <svg width="44" height="18" viewBox="0 0 44 18" fill="none" aria-hidden="true" class="shrink-0">
+              <polyline points="2,14 15,14 28,7 42,7" stroke="#4BCFB6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">new today</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Profiles</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-tertiary dark:bg-dark-tertiary rounded-full" style="width: 75%;"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2. Connected Devices List -->
+      <section aria-label="Connected Devices" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Connected Devices</h2>
+            <span data-design-text-token="label-md" class="px-2.5 py-0.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink font-label text-label-md tabular-nums">14</span>
+          </div>
+          <button id="scan-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft font-label text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px] text-light-on-primary-soft dark:text-dark-primary" aria-hidden="true">wifi_off</span>
+            <span data-design-text-token="label-md">Scan network</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <!-- Device 1 -->
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:ring-dark-primary">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">smartphone</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Galaxy S23 Ultra</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">Android Mobile · Owner: Youssef · 5 GHz · 12.4 GB today · Quota OK</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary-soft dark:text-dark-primary tabular-nums">12.4 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 10 GB limit</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 100%;"></div>
+            </div>
+          </a>
+
+          <!-- Device 2 -->
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:ring-dark-primary">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">laptop_mac</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">MacBook Pro 16</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">Apple Laptop · Owner: Office · 5 GHz · 18.2 GB today · Active</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink tabular-nums">18.2 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">No quota set</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-secondary dark:bg-dark-secondary rounded-full" style="width: 60%;"></div>
+            </div>
+          </a>
+
+          <!-- Device 3 -->
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:ring-dark-primary">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">tv</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Smart TV OLED</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">LG Display · Owner: Living Room · 2.4 GHz · 9.8 GB today · Active</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink tabular-nums">9.8 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Streaming 4K</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-tertiary dark:bg-dark-tertiary rounded-full" style="width: 45%;"></div>
+            </div>
+          </a>
+
+          <!-- Device 4 -->
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:ring-dark-primary">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">sports_esports</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">PlayStation 5</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">Gaming Console · Owner: Karim · 5 GHz · 6.1 GB today · Active</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink tabular-nums">6.1 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Idle</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-secondary dark:bg-dark-secondary rounded-full" style="width: 30%;"></div>
+            </div>
+          </a>
+
+          <!-- Device 5 -->
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 transition-colors duration-state-change ease-state-change hover:bg-light-surface-2 dark:hover:bg-dark-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:ring-dark-primary">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">phone_iphone</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">iPhone 14 Pro</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Apple Mobile · Owner: Sara · 5 GHz · 2.0 GB today · Active</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink tabular-nums">2.0 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 10 GB limit</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-success dark:bg-dark-success rounded-full" style="width: 20%;"></div>
+            </div>
+          </a>
+        </div>
+      </section>
+      </section>
+
+      <section data-view="schedules" hidden class="flex flex-col gap-section">
+        <!-- 1. Calendar & Week Grid -->
+      <section aria-label="Weekly schedule calendar" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">December 2026</h2>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">Dec 29 – Jan 4</p>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-3.5 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-opacity duration-state-change hover:opacity-90">
+            <span data-design-text-token="label-md">Save Schedule</span>
+          </button>
+        </div>
+
+        <!-- Quick Ranges -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="px-3 py-1 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-md">
+            <span data-design-text-token="label-md">Today</span>
+          </button>
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="px-3 py-1 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft border border-light-primary dark:border-dark-primary font-label text-label-md">
+            <span data-design-text-token="label-md">This week</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="px-3 py-1 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-md">
+            <span data-design-text-token="label-md">Working hours</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="px-3 py-1 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-md">
+            <span data-design-text-token="label-md">Custom range</span>
+          </button>
+        </div>
+
+        <!-- Week Range Strip & Timeline Grid -->
+        <div class="border border-light-line dark:border-dark-line rounded-md bg-light-background dark:bg-dark-background p-3 flex flex-col gap-3">
+          <div class="grid grid-cols-7 gap-1 text-center">
+            <div class="flex flex-col items-center gap-1 py-1.5 rounded-l-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Tue</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">29</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 py-1.5 bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Wed</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">30</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 py-1.5 bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Thu</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">31</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 py-1.5 bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Fri</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">1</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 py-1.5 bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Sat</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 py-1.5 bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Sun</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">3</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 py-1.5 rounded-r-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Mon</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">4</span>
+            </div>
+          </div>
+
+          <!-- Visual Time Blocks -->
+          <div class="flex flex-col gap-2">
+            <div class="grid grid-cols-[54px_1fr] items-center gap-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">06:00 AM</span>
+              <div class="h-6 rounded-sm bg-light-surface-2 dark:bg-dark-surface-2 relative overflow-hidden flex items-center px-2">
+                <div class="h-full bg-light-success dark:bg-dark-success w-1.5 rounded-l-sm -ml-2 mr-2"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink">Galaxy S23 Ultra Morning Access · 2h 30m</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[54px_1fr] items-center gap-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">08:30 AM</span>
+              <div class="h-6 rounded-sm bg-light-surface-2 dark:bg-dark-surface-2 relative overflow-hidden flex items-center px-2">
+                <div class="h-full bg-light-danger dark:bg-dark-danger w-1.5 rounded-l-sm -ml-2 mr-2"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink">iPad Air School Hours Block · 6h 00m</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[54px_1fr] items-center gap-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">02:00 PM</span>
+              <div class="h-6 rounded-sm bg-light-surface-2 dark:bg-dark-surface-2 relative overflow-hidden flex items-center px-2">
+                <div class="h-full bg-light-secondary dark:bg-dark-secondary w-1.5 rounded-l-sm -ml-2 mr-2"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink">PlayStation 5 Homework Lock · 4h 00m</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[54px_1fr] items-center gap-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">07:00 PM</span>
+              <div class="h-6 rounded-sm bg-light-surface-2 dark:bg-dark-surface-2 relative overflow-hidden flex items-center px-2">
+                <div class="h-full bg-light-success dark:bg-dark-success w-1.5 rounded-l-sm -ml-2 mr-2"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink">Smart TV Family Movie Window · 3h 00m</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[54px_1fr] items-center gap-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">09:00 PM</span>
+              <div class="h-6 rounded-sm bg-light-surface-2 dark:bg-dark-surface-2 relative overflow-hidden flex items-center px-2">
+                <div class="h-full bg-light-warning dark:bg-dark-warning w-1.5 rounded-l-sm -ml-2 mr-2"></div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink">iPhone 15 Pro Night Curfew · 9h 00m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Schedule Entries -->
+        <div class="flex flex-col gap-2">
+          <div class="p-3 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 border border-light-line dark:border-dark-line flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Galaxy S23 Ultra Morning Access</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">06:00 AM · 2h 30m · Tue</span>
+            </div>
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success font-label text-label-sm shrink-0">Active</span>
+          </div>
+
+          <div class="p-3 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 border border-light-line dark:border-dark-line flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">iPad Air School Hours Block</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">08:30 AM · 6h 00m · Tue</span>
+            </div>
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-danger dark:bg-dark-danger text-light-on-danger dark:text-dark-on-danger font-label text-label-sm shrink-0">Offline</span>
+          </div>
+
+          <div class="p-3 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 border border-light-line dark:border-dark-line flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink text-balance">PlayStation 5 Homework Lock</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">02:00 PM · 4h 00m · Wed</span>
+            </div>
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-sm shrink-0">Scheduled</span>
+          </div>
+
+          <div class="p-3 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 border border-light-line dark:border-dark-line flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Smart TV Family Movie Window</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">07:00 PM · 3h 00m · Thu</span>
+            </div>
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success font-label text-label-sm shrink-0">Active</span>
+          </div>
+
+          <div class="p-3 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 border border-light-line dark:border-dark-line flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">iPhone 15 Pro Night Curfew</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">09:00 PM · 9h 00m · Fri</span>
+            </div>
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-warning dark:bg-dark-warning text-light-on-warning dark:text-dark-on-warning font-label text-label-sm shrink-0">Recurring</span>
+          </div>
+
+          <div class="p-3 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 border border-light-line dark:border-dark-line flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">MacBook Air Weekend Shutdown</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">10:00 PM · 8h 00m · Sat</span>
+            </div>
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-warning dark:bg-dark-warning text-light-on-warning dark:text-dark-on-warning font-label text-label-sm shrink-0">Recurring</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Action Bar -->
+      <section aria-label="Schedule actions" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-3">
+        <div class="flex items-center gap-2 text-light-ink-2 dark:text-dark-ink-2">
+          <span class="material-symbols-outlined text-[18px] text-light-on-primary-soft dark:text-dark-primary" aria-hidden="true">schedule</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">3 profiles configured</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-lg hover:bg-light-surface dark:hover:bg-dark-surface">
+            <span data-design-text-token="label-lg">Reset Default</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-4 py-2.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Save 3 Profiles</span>
+          </button>
+        </div>
+      </section>
+      </section>
+
+      <section data-view="usage" hidden class="flex flex-col gap-section">
+        <!-- 1. Filter Chips -->
+      <section aria-label="Timeframe filter" class="flex items-center gap-2">
+        <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="px-4 py-1.5 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft border border-light-primary dark:border-dark-primary font-label text-label-md">
+          <span data-design-text-token="label-md">Daily</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="px-4 py-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-md hover:bg-light-surface dark:hover:bg-dark-surface">
+          <span data-design-text-token="label-md">Weekly</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="px-4 py-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-md hover:bg-light-surface dark:hover:bg-dark-surface">
+          <span data-design-text-token="label-md">Monthly</span>
+        </button>
+      </section>
+
+      <!-- 2. Stat Tiles (2x2 Grid) -->
+      <section aria-label="Consumption metrics" class="grid grid-cols-2 gap-3 items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Today Total</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-soft dark:text-dark-primary tabular-nums">+14%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">48.5 GB</p>
+            <svg width="40" height="16" viewBox="0 0 40 16" fill="none" aria-hidden="true">
+              <polyline points="2,13 12,10 24,11 38,3" stroke="#F44C26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">vs yesterday average</span>
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 70 GB limit</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink tabular-nums">69%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 69%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Weekly Average</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-soft dark:text-dark-secondary tabular-nums">+5%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">342 GB</p>
+            <svg width="40" height="16" viewBox="0 0 40 16" fill="none" aria-hidden="true">
+              <polyline points="2,11 14,12 26,7 38,5" stroke="#6AB1F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">vs last week</span>
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 450 GB cap</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink tabular-nums">76%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-secondary dark:bg-dark-secondary rounded-full" style="width: 76%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Monthly Total</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-tertiary-soft dark:text-dark-success tabular-nums">-8%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">1.42 TB</p>
+            <svg width="40" height="16" viewBox="0 0 40 16" fill="none" aria-hidden="true">
+              <polyline points="2,4 14,7 26,10 38,12" stroke="#60CB7C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">vs last month</span>
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 2.0 TB cap</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink tabular-nums">71%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-tertiary dark:bg-dark-tertiary rounded-full" style="width: 71%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Active Devices</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">0%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">14</p>
+            <svg width="40" height="16" viewBox="0 0 40 16" fill="none" aria-hidden="true">
+              <polyline points="2,8 14,8 26,8 38,8" stroke="#A9ABAF" stroke-width="2" stroke-linecap="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">steady connection</span>
+            <div class="flex items-center justify-between gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 20 max</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink dark:text-dark-ink tabular-nums">70%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-success dark:bg-dark-success rounded-full" style="width: 70%;"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. Chart 1: Daily Data Consumption -->
+      <section aria-label="Daily Data Consumption" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Daily Data Consumption</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 tabular-nums">Dec 23 - Dec 29, 2026</span>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="grid grid-cols-7 gap-2 items-end h-36 pt-2">
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[24px] flex flex-col gap-0.5 justify-end h-24">
+              <div class="w-full bg-light-tertiary dark:bg-dark-tertiary rounded-t-sm" style="height: 20%;"></div>
+              <div class="w-full bg-light-secondary dark:bg-dark-secondary" style="height: 25%;"></div>
+              <div class="w-full bg-light-primary dark:bg-dark-primary rounded-b-sm" style="height: 35%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">23</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[24px] flex flex-col gap-0.5 justify-end h-24">
+              <div class="w-full bg-light-tertiary dark:bg-dark-tertiary rounded-t-sm" style="height: 15%;"></div>
+              <div class="w-full bg-light-secondary dark:bg-dark-secondary" style="height: 30%;"></div>
+              <div class="w-full bg-light-primary dark:bg-dark-primary rounded-b-sm" style="height: 40%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">24</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[24px] flex flex-col gap-0.5 justify-end h-24">
+              <div class="w-full bg-light-tertiary dark:bg-dark-tertiary rounded-t-sm" style="height: 18%;"></div>
+              <div class="w-full bg-light-secondary dark:bg-dark-secondary" style="height: 22%;"></div>
+              <div class="w-full bg-light-primary dark:bg-dark-primary rounded-b-sm" style="height: 32%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">25</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[24px] flex flex-col gap-0.5 justify-end h-24">
+              <div class="w-full bg-light-tertiary dark:bg-dark-tertiary rounded-t-sm" style="height: 24%;"></div>
+              <div class="w-full bg-light-secondary dark:bg-dark-secondary" style="height: 28%;"></div>
+              <div class="w-full bg-light-primary dark:bg-dark-primary rounded-b-sm" style="height: 42%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">26</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[24px] flex flex-col gap-0.5 justify-end h-24">
+              <div class="w-full bg-light-tertiary dark:bg-dark-tertiary rounded-t-sm" style="height: 20%;"></div>
+              <div class="w-full bg-light-secondary dark:bg-dark-secondary" style="height: 26%;"></div>
+              <div class="w-full bg-light-primary dark:bg-dark-primary rounded-b-sm" style="height: 38%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">27</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[24px] flex flex-col gap-0.5 justify-end h-24">
+              <div class="w-full bg-light-tertiary dark:bg-dark-tertiary rounded-t-sm" style="height: 16%;"></div>
+              <div class="w-full bg-light-secondary dark:bg-dark-secondary" style="height: 24%;"></div>
+              <div class="w-full bg-light-primary dark:bg-dark-primary rounded-b-sm" style="height: 34%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">28</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[24px] flex flex-col gap-0.5 justify-end h-24">
+              <div class="w-full bg-light-tertiary dark:bg-dark-tertiary rounded-t-sm" style="height: 22%;"></div>
+              <div class="w-full bg-light-secondary dark:bg-dark-secondary" style="height: 30%;"></div>
+              <div class="w-full bg-light-primary dark:bg-dark-primary rounded-b-sm" style="height: 46%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-soft dark:text-dark-primary tabular-nums">29</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-4 pt-1 border-t border-light-line dark:border-dark-line">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Video Streaming</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Social Media</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-tertiary dark:bg-dark-tertiary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Downloads &amp; Web</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Chart 2: App Category Breakdown -->
+      <section aria-label="App Category Breakdown" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">App Category Breakdown</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Today, Dec 29</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 items-end h-32 pt-2">
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink dark:text-dark-ink tabular-nums">21.4 GB</span>
+            <div class="w-full max-w-[44px] bg-light-primary dark:bg-dark-primary rounded-md" style="height: 82%;"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">YouTube</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink dark:text-dark-ink tabular-nums">14.8 GB</span>
+            <div class="w-full max-w-[44px] bg-light-secondary dark:bg-dark-secondary rounded-md" style="height: 58%;"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">TikTok</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink dark:text-dark-ink tabular-nums">7.6 GB</span>
+            <div class="w-full max-w-[44px] bg-light-tertiary dark:bg-dark-tertiary rounded-md" style="height: 32%;"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Instagram</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1 border-t border-light-line dark:border-dark-line">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">YouTube</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">TikTok</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-tertiary dark:bg-dark-tertiary"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Instagram</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Top Consuming Devices -->
+      <section aria-label="Top Consuming Devices" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Top Consuming Devices</h2>
+            <span data-design-text-token="label-md" class="px-2.5 py-0.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink font-label text-label-md tabular-nums">14</span>
+          </div>
+          <a href="#devices" data-nav="devices" class="inline-flex items-center gap-1 text-light-on-primary-soft dark:text-dark-primary font-label text-label-md hover:underline">
+            <span data-design-text-token="label-md">View All</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">phone_iphone</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">iPhone 15 Pro Max</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">Ahmed · 5 GHz Wi-Fi · 4 active apps</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary-soft dark:text-dark-primary tabular-nums">18.4 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 10 GB limit</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 100%;"></div>
+            </div>
+          </a>
+
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">sports_esports</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">PlayStation 5</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">Living Room · Ethernet · 2 large updates</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink tabular-nums">14.2 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">unlimited quota</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-secondary dark:bg-dark-secondary rounded-full" style="width: 71%;"></div>
+            </div>
+          </a>
+
+          <a href="#device-details" data-nav="device-details" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-2.5 hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[20px]">smartphone</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Galaxy S23 Ultra</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">Mariam · 5 GHz Wi-Fi · YouTube heavy</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary-soft dark:text-dark-warning tabular-nums">9.8 GB</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">of 10 GB limit</span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-warning dark:bg-dark-warning rounded-full" style="width: 98%;"></div>
+            </div>
+          </a>
+        </div>
+      </section>
+      </section>
+
+      <section data-view="device-details" hidden class="flex flex-col gap-section">
+        <!-- 1. Detail Header -->
+      <section aria-label="Device overview" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink">Galaxy S23 Ultra</h2>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2 text-balance">Connected via 5 GHz · ZTE ZXHN H188A V1.0</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Save device" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line hover:text-light-on-primary-soft dark:text-dark-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+            </button>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Share report" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line hover:text-light-on-primary-soft dark:text-dark-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Controls: pause · schedule · quota -->
+        <div class="grid grid-cols-3 gap-2">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pause_circle</span>
+            <span data-design-text-token="label-md">Pause</span>
+          </button>
+          <a href="#schedules" data-nav="schedules" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-md hover:bg-light-surface dark:hover:bg-dark-surface">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md">Schedule</span>
+          </a>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink border border-light-line dark:border-dark-line font-label text-label-md hover:bg-light-surface dark:hover:bg-dark-surface">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">data_usage</span>
+            <span data-design-text-token="label-md">Quota</span>
+          </button>
+        </div>
+
+        <!-- 3 Counts -->
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-light-line dark:border-dark-line text-center">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-primary-soft dark:text-dark-primary tabular-nums">12.4 GB</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Today</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink tabular-nums">84.1 GB</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Weekly</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink tabular-nums">310 GB</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Monthly</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Chart: App Consumption Breakdown -->
+      <section aria-label="App Consumption Breakdown" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">App Consumption Breakdown</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Today</span>
+        </div>
+
+        <!-- Progress Ring / Gauge -->
+        <div class="flex flex-col items-center justify-center gap-3 py-2">
+          <div class="relative w-44 h-44 flex items-center justify-center">
+            <svg viewBox="0 0 160 160" class="w-full h-full -rotate-90" aria-hidden="true">
+              <circle cx="80" cy="80" r="66" fill="none" stroke="currentColor" class="text-light-surface-2 dark:text-dark-surface-2" stroke-width="14"></circle>
+              <circle cx="80" cy="80" r="66" fill="none" stroke="#F44C26" stroke-width="14" stroke-linecap="round" stroke-dasharray="414.69" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-ink dark:text-dark-ink tabular-nums">12.4 GB</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-danger dark:text-dark-danger">Exceeded 10 GB daily quota</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend & Series Breakdown -->
+        <div class="flex flex-col gap-2.5 pt-3 border-t border-light-line dark:border-dark-line">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-ink dark:text-dark-ink">YouTube</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-ink dark:text-dark-ink tabular-nums">6.8 GB</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-ink dark:text-dark-ink">TikTok</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-ink dark:text-dark-ink tabular-nums">3.9 GB</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-light-tertiary dark:bg-dark-tertiary"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-ink dark:text-dark-ink">Instagram</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-ink dark:text-dark-ink tabular-nums">1.7 GB</span>
+          </div>
+        </div>
+      </section>
+      </section>
+
+      <section data-view="profile" hidden class="flex flex-col gap-section">
+        <!-- 1. Detail Header -->
+      <section aria-label="Household profile summary" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-12 h-12 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[24px]">shield_person</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Kids Tablet Profile</h2>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Managed under ZXHN H188A V1.0</p>
+            </div>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-3.5 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md shrink-0 hover:opacity-90">
+            <span data-design-text-token="label-md">Edit Profile</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-light-line dark:border-dark-line text-center">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink tabular-nums">3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Apps</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink tabular-nums">10 GB</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Quota</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-tertiary-soft dark:text-dark-success">Active</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Status</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Stat Tiles (2x2 Grid) -->
+      <section aria-label="Profile usage limits" class="grid grid-cols-2 gap-3 items-stretch">
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Daily Consumption</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-soft dark:text-dark-primary tabular-nums">+12%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">4.2 GB</p>
+            <svg width="36" height="14" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+              <polyline points="2,11 12,9 24,6 34,3" stroke="#F44C26" stroke-width="2" stroke-linecap="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">vs yesterday · of 10 GB</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 42%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">YouTube Usage</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-soft dark:text-dark-primary tabular-nums">+5%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">2.1 hrs</p>
+            <svg width="36" height="14" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+              <polyline points="2,10 14,8 24,7 34,4" stroke="#6AB1F3" stroke-width="2" stroke-linecap="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">vs yesterday · of 3 hrs</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-secondary dark:bg-dark-secondary rounded-full" style="width: 70%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">TikTok Usage</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-tertiary-soft dark:text-dark-success tabular-nums">-8%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">1.5 hrs</p>
+            <svg width="36" height="14" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+              <polyline points="2,4 14,6 24,9 34,11" stroke="#60CB7C" stroke-width="2" stroke-linecap="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">vs yesterday · of 2 hrs</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-tertiary dark:bg-dark-tertiary rounded-full" style="width: 75%;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg p-gutter-md flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-1">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-ink-2 dark:text-dark-ink-2">Instagram Usage</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-soft dark:text-dark-warning tabular-nums">+2%</span>
+          </header>
+          <div class="flex items-end justify-between gap-2">
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-ink dark:text-dark-ink tabular-nums">0.6 hrs</p>
+            <svg width="36" height="14" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+              <polyline points="2,9 14,8 24,8 34,6" stroke="#F5B34C" stroke-width="2" stroke-linecap="round"></polyline>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">vs yesterday · of 1 hr</span>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-warning dark:bg-dark-warning rounded-full" style="width: 60%;"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. Blocked Applications -->
+      <section aria-label="Blocked Applications" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Blocked Applications</h2>
+            <span data-design-text-token="label-md" class="px-2.5 py-0.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink font-label text-label-md tabular-nums">3</span>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1 text-light-on-primary-soft dark:text-dark-primary font-label text-label-md hover:underline">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shield</span>
+            <span data-design-text-token="label-md">Edit Rules</span>
+          </button>
+        </div>
+
+        <ul class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg divide-y divide-light-line dark:divide-dark-line">
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-md bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[18px]">play_circle</span>
+              </span>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">YouTube</span>
+                  <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-danger dark:bg-dark-danger text-light-on-danger dark:text-dark-on-danger font-label text-label-sm">Blocked</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Streaming video service · Restricted 24/7 · ZXHN H188A V1.0</span>
+              </div>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Block YouTube" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-md bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[18px]">music_video</span>
+              </span>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">TikTok</span>
+                  <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-danger dark:bg-dark-danger text-light-on-danger dark:text-dark-on-danger font-label text-label-sm">Blocked</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Short-form video app · Restricted 24/7 · ZXHN H188A V1.0</span>
+              </div>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Block TikTok" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-md bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+              </span>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Instagram</span>
+                  <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-danger dark:bg-dark-danger text-light-on-danger dark:text-dark-on-danger font-label text-label-sm">Blocked</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Social media and reels · Restricted 24/7 · ZXHN H188A V1.0</span>
+              </div>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Block Instagram" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. Recent App Blocks -->
+      <section aria-label="Recent App Blocks" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Recent App Blocks</h2>
+            <span data-design-text-token="label-md" class="px-2.5 py-0.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink font-label text-label-md tabular-nums">3</span>
+          </div>
+          <button type="button" class="text-light-on-primary-soft dark:text-dark-primary font-label text-label-md hover:underline">
+            <span data-design-text-token="label-md">View Log</span>
+          </button>
+        </div>
+
+        <ul class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg divide-y divide-light-line dark:divide-dark-line">
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">TikTok Blocked</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success font-label text-label-sm">Enforced</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Attempted access during restricted hours · Today, 04:15 PM · ZXHN H188A V1.0</span>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Enforce TikTok block" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">YouTube Blocked</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success font-label text-label-sm">Enforced</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Daily quota limit reached (10 GB) · Today, 02:30 PM · ZXHN H188A V1.0</span>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Enforce YouTube block" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Instagram Blocked</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success font-label text-label-sm">Enforced</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Attempted access during restricted hours · Yesterday, 08:45 PM · ZXHN H188A V1.0</span>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Enforce Instagram block" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 5. Profile Rules Property List -->
+      <section aria-label="Profile Rules" class="flex flex-col gap-3">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Profile Rules</h2>
+        <ul data-component-id="list-single" data-component-type="list" data-component-variant="single-line" class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg divide-y divide-light-line dark:divide-dark-line">
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-ink-2 dark:text-dark-ink-2">Daily Data Quota</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-ink dark:text-dark-ink tabular-nums">10 GB per day</span>
+          </li>
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-ink-2 dark:text-dark-ink-2">Access Schedule</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-ink dark:text-dark-ink tabular-nums">08:00 AM - 09:00 PM</span>
+          </li>
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-ink-2 dark:text-dark-ink-2">Exceeded Quota Action</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-danger dark:text-dark-danger">Block Internet Access</span>
+          </li>
+        </ul>
+      </section>
+      </section>
+
+      <section data-view="settings" hidden class="flex flex-col gap-section">
+        <!-- 1. Management Logs -->
+      <section aria-label="Management Logs" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Management Logs</h2>
+            <span data-design-text-token="label-md" class="px-2.5 py-0.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink font-label text-label-md tabular-nums">14</span>
+          </div>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-primary-soft dark:bg-dark-primary-soft text-light-on-primary-soft dark:text-dark-on-primary-soft font-label text-label-md transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:ring-dark-primary">
+            <span class="material-symbols-outlined text-[18px] text-light-on-primary-soft dark:text-dark-primary" aria-hidden="true">download</span>
+            <span data-design-text-token="label-md">Export</span>
+          </button>
+        </div>
+
+        <ul class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg divide-y divide-light-line dark:divide-dark-line">
+          <li class="px-4 py-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Superuser Login</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">Admin session initiated from 192.168.1.10</span>
+                </div>
+              </div>
+              <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Log Superuser Login" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+                <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+              </button>
+            </div>
+            <div class="w-full h-1 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-success dark:bg-dark-success rounded-full" style="width: 100%;"></div>
+            </div>
+          </li>
+
+          <li class="px-4 py-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">system_update</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Firmware Check</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">ZXHN H188A V1.0 up to date</span>
+                </div>
+              </div>
+              <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Log Firmware Check" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+                <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+              </button>
+            </div>
+            <div class="w-full h-1 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-secondary dark:bg-dark-secondary rounded-full" style="width: 100%;"></div>
+            </div>
+          </li>
+
+          <li class="px-4 py-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-md bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink dark:text-dark-ink flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">gavel</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Quota Enforcements</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2 tabular-nums">14 connected devices monitored</span>
+                </div>
+              </div>
+              <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Log Quota Enforcements" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+                <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+              </button>
+            </div>
+            <div class="w-full h-1 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 100%;"></div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 2. Settings Group: System Preferences -->
+      <section aria-label="System Preferences" class="flex flex-col gap-3">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">System Preferences</h2>
+        <ul class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg divide-y divide-light-line dark:divide-dark-line">
+          <li class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Superuser Access</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success font-label text-label-sm">Enabled</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Admin user signed in as Superuser</span>
+            </div>
+            <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Superuser Access" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5">
+              <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Dual-Band Operation</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">5 GHz and 2.4 GHz online · Network status: Optimal</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-ink-2 dark:text-dark-ink-2 shrink-0" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+
+          <li>
+            <button type="button" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-light-surface-2 dark:hover:bg-dark-surface-2">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Firmware Version</span>
+                  <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-surface-2 dark:bg-dark-surface-2 text-light-ink-2 dark:text-dark-ink-2 font-label text-label-sm">V1.0</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">ZXHN H188A V1.0 software build</span>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-ink-2 dark:text-dark-ink-2 shrink-0" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 3. Appearance & Accent Colors -->
+      <section aria-label="Appearance and Accent Colors" class="flex flex-col gap-3">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-ink dark:text-dark-ink">Appearance</h2>
+        <div class="bg-light-surface dark:bg-dark-surface border border-light-line dark:border-dark-line rounded-lg divide-y divide-light-line dark:divide-dark-line">
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Dark Mode</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">Switch between Light and Dark theme</span>
+            </div>
+            <button id="theme-toggle" data-component-id="toggle-standard" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="false" aria-label="Toggle Dark Mode" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-light-surface-2 dark:bg-dark-surface-2 border border-light-line dark:border-dark-line p-0.5 transition-colors duration-state-change">
+              <span id="theme-thumb" class="pointer-events-none inline-block h-5 w-5 translate-x-0.5 rounded-full bg-light-ink-2 dark:bg-dark-ink-2 transition-transform duration-state-change"></span>
+            </button>
+          </div>
+
+          <div class="px-4 py-3 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-ink dark:text-dark-ink">Accent Color</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-ink-2 dark:text-dark-ink-2">8 presets</span>
+            </div>
+            <div id="accent-swatches" class="grid grid-cols-4 gap-3 justify-items-center py-1">
+              <button type="button" data-accent="accent-orange" aria-label="Orange accent" aria-pressed="true" class="w-11 h-11 rounded-full bg-accent-orange ring-2 ring-offset-2 ring-light-ink dark:ring-dark-ink ring-offset-light-surface dark:ring-offset-dark-surface transition-transform active:scale-95"></button>
+              <button type="button" data-accent="accent-amber" aria-label="Amber accent" aria-pressed="false" class="w-11 h-11 rounded-full bg-accent-amber border border-light-line dark:border-dark-line transition-transform active:scale-95"></button>
+              <button type="button" data-accent="accent-green" aria-label="Green accent" aria-pressed="false" class="w-11 h-11 rounded-full bg-accent-green border border-light-line dark:border-dark-line transition-transform active:scale-95"></button>
+              <button type="button" data-accent="accent-blue" aria-label="Blue accent" aria-pressed="false" class="w-11 h-11 rounded-full bg-accent-blue border border-light-line dark:border-dark-line transition-transform active:scale-95"></button>
+              <button type="button" data-accent="accent-navy" aria-label="Navy accent" aria-pressed="false" class="w-11 h-11 rounded-full bg-accent-navy border border-light-line dark:border-dark-line transition-transform active:scale-95"></button>
+              <button type="button" data-accent="accent-purple" aria-label="Purple accent" aria-pressed="false" class="w-11 h-11 rounded-full bg-accent-purple border border-light-line dark:border-dark-line transition-transform active:scale-95"></button>
+              <button type="button" data-accent="accent-pink" aria-label="Pink accent" aria-pressed="false" class="w-11 h-11 rounded-full bg-accent-pink border border-light-line dark:border-dark-line transition-transform active:scale-95"></button>
+              <button type="button" data-accent="accent-charcoal" aria-label="Charcoal accent" aria-pressed="false" class="w-11 h-11 rounded-full bg-accent-charcoal border border-light-line dark:border-dark-line transition-transform active:scale-95"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      </section>
+    </main>
+
+    <!-- Unified Bottom Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-light-surface dark:bg-dark-surface border-t border-light-line dark:border-dark-line px-2 py-2 grid grid-cols-5 gap-1">
+      <button type="button" data-nav="devices" aria-current="page" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 rounded-md text-light-on-primary-soft dark:text-dark-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">devices</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Devices</span>
+      </button>
+      <button type="button" data-nav="schedules" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 rounded-md text-light-ink-2 dark:text-dark-ink-2 hover:text-light-ink dark:hover:text-dark-ink transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Schedules</span>
+      </button>
+      <button type="button" data-nav="usage" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 rounded-md text-light-ink-2 dark:text-dark-ink-2 hover:text-light-ink dark:hover:text-dark-ink transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bar_chart</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Usage</span>
+      </button>
+      <button type="button" data-nav="profile" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 rounded-md text-light-ink-2 dark:text-dark-ink-2 hover:text-light-ink dark:hover:text-dark-ink transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shield_person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </button>
+      <button type="button" data-nav="settings" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 rounded-md text-light-ink-2 dark:text-dark-ink-2 hover:text-light-ink dark:hover:text-dark-ink transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var titles = {
+        "devices": "Devices",
+        "schedules": "Schedules",
+        "usage": "Usage",
+        "device-details": "Device Details",
+        "profile": "Profile",
+        "settings": "Settings"
+      };
+      var views = document.querySelectorAll("[data-view]");
+      var tabs = document.querySelectorAll(".nav-tab");
+      var headerTitle = document.getElementById("header-title");
+      var headerBack = document.getElementById("header-back");
+
+      function showView(name) {
+        views.forEach(function (v) {
+          v.hidden = v.getAttribute("data-view") !== name;
+        });
+        if (headerTitle) headerTitle.textContent = titles[name] || "Devices";
+        if (headerBack) headerBack.hidden = name !== "device-details";
+        var activeTab = name === "device-details" ? "devices" : name;
+        tabs.forEach(function (t) {
+          var isMatch = t.getAttribute("data-nav") === activeTab;
+          var icon = t.querySelector(".material-symbols-outlined");
+          if (isMatch) {
+            t.setAttribute("aria-current", "page");
+            t.classList.remove("text-light-ink-2", "dark:text-dark-ink-2");
+            t.classList.add("text-light-on-primary-soft", "dark:text-dark-primary");
+            if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+          } else {
+            t.removeAttribute("aria-current");
+            t.classList.add("text-light-ink-2", "dark:text-dark-ink-2");
+            t.classList.remove("text-light-on-primary-soft", "dark:text-dark-primary");
+            if (icon) icon.style.fontVariationSettings = "";
+          }
+        });
+        window.scrollTo(0, 0);
+      }
+
+      document.querySelectorAll("[data-nav]").forEach(function (el) {
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          showView(el.getAttribute("data-nav"));
+        });
+      });
+      if (headerBack) {
+        headerBack.addEventListener("click", function () {
+          showView("devices");
+        });
+      }
+
+      function syncThemeUI(isDark) {
+        var headerIcon = document.getElementById("header-theme-icon");
+        if (headerIcon) headerIcon.textContent = isDark ? "light_mode" : "dark_mode";
+        var toggle = document.getElementById("theme-toggle");
+        var thumb = document.getElementById("theme-thumb");
+        if (toggle && thumb) {
+          toggle.setAttribute("aria-checked", String(isDark));
+          thumb.classList.toggle("translate-x-5", isDark);
+          thumb.classList.toggle("translate-x-0.5", !isDark);
+        }
+      }
+
+      function toggleTheme() {
+        var isDark = document.documentElement.classList.toggle("dark");
+        syncThemeUI(isDark);
+      }
+
+      var headerThemeBtn = document.getElementById("header-theme-btn");
+      if (headerThemeBtn) headerThemeBtn.addEventListener("click", toggleTheme);
+
+      var settingsThemeToggle = document.getElementById("theme-toggle");
+      if (settingsThemeToggle) settingsThemeToggle.addEventListener("click", toggleTheme);
+
+      var ACCENTS = {
+        "accent-orange": null,
+        "accent-amber": {
+          lp: "#FFC900", lop: "#181A1C", ls: "#FFF6CC", los: "#7A5600",
+          dp: "#FFC900", dop: "#181A1C", ds: "#3D3000", dos: "#FFE680", dt: "#FFC900"
+        },
+        "accent-green": {
+          lp: "#10B956", lop: "#111214", ls: "#E3F9EC", los: "#0A6B32",
+          dp: "#10B956", dop: "#111214", ds: "#0D3820", dos: "#7CEBAA", dt: "#34D375"
+        },
+        "accent-blue": {
+          lp: "#1677F2", lop: "#FFFFFF", ls: "#E6F0FE", los: "#0B4EA8",
+          dp: "#3B8FF7", dop: "#FFFFFF", ds: "#142E52", dos: "#A6CCFF", dt: "#5CA4FA"
+        },
+        "accent-navy": {
+          lp: "#003893", lop: "#FFFFFF", ls: "#E5ECF8", los: "#002B73",
+          dp: "#4E80D9", dop: "#FFFFFF", ds: "#122342", dos: "#ADC8FA", dt: "#6B99E8"
+        },
+        "accent-purple": {
+          lp: "#7C4DFF", lop: "#FFFFFF", ls: "#EFEAFF", los: "#4B1EC4",
+          dp: "#9B75FF", dop: "#111214", ds: "#2B1C54", dos: "#D1C2FF", dt: "#A685FF"
+        },
+        "accent-pink": {
+          lp: "#F01E6E", lop: "#FFFFFF", ls: "#FDE7F0", los: "#A30D47",
+          dp: "#F74D8D", dop: "#111214", ds: "#4A1429", dos: "#FFB3CF", dt: "#FF669E"
+        },
+        "accent-charcoal": {
+          lp: "#111214", lop: "#FFFFFF", ls: "#ECEEF0", los: "#181A1C",
+          dp: "#E7E8EB", dop: "#111214", ds: "#2C2E33", dos: "#F5F6F8", dt: "#E7E8EB"
+        }
+      };
+
+      function applyAccent(key) {
+        var styleEl = document.getElementById("accent-theme-override");
+        var p = ACCENTS[key];
+        if (!p) {
+          if (styleEl) styleEl.textContent = "";
+          return;
+        }
+        if (!styleEl) {
+          styleEl = document.createElement("style");
+          styleEl.id = "accent-theme-override";
+          document.head.appendChild(styleEl);
+        }
+        styleEl.textContent =
+          ".bg-light-primary{background-color:" + p.lp + " !important;}" +
+          ".bg-light-on-primary{background-color:" + p.lop + " !important;}" +
+          ".text-light-on-primary{color:" + p.lop + " !important;}" +
+          ".bg-light-primary-soft{background-color:" + p.ls + " !important;}" +
+          ".text-light-on-primary-soft{color:" + p.los + " !important;}" +
+          ".hover\\:text-light-on-primary-soft:hover{color:" + p.los + " !important;}" +
+          ".text-light-primary{color:" + p.lp + " !important;}" +
+          ".border-light-primary{border-color:" + p.lp + " !important;}" +
+          ".focus-visible\\:ring-light-primary:focus-visible{--tw-ring-color:" + p.lp + " !important;}" +
+          ".dark .dark\\:bg-dark-primary{background-color:" + p.dp + " !important;}" +
+          ".dark .dark\\:bg-dark-on-primary{background-color:" + p.dop + " !important;}" +
+          ".dark .dark\\:text-dark-on-primary{color:" + p.dop + " !important;}" +
+          ".dark .dark\\:bg-dark-primary-soft{background-color:" + p.ds + " !important;}" +
+          ".dark .dark\\:text-dark-on-primary-soft{color:" + p.dos + " !important;}" +
+          ".dark .dark\\:text-dark-primary{color:" + p.dt + " !important;}" +
+          ".dark .dark\\:border-dark-primary{border-color:" + p.dp + " !important;}" +
+          ".dark .dark\\:ring-dark-primary{--tw-ring-color:" + p.dp + " !important;}" +
+          "[stroke='#F44C26' i]{stroke:" + p.lp + " !important;}" +
+          ".dark [stroke='#F44C26' i]{stroke:" + p.dt + " !important;}" +
+          "[fill='#F44C26' i]{fill:" + p.lp + " !important;}" +
+          ".dark [fill='#F44C26' i]{fill:" + p.dt + " !important;}";
+      }
+
+      var swatches = document.querySelectorAll("#accent-swatches button");
+      function selectSwatch(btn) {
+        swatches.forEach(function (s) {
+          s.setAttribute("aria-pressed", "false");
+          s.classList.remove("ring-2", "ring-offset-2", "ring-light-ink", "dark:ring-dark-ink", "ring-offset-light-surface", "dark:ring-offset-dark-surface");
+          s.classList.add("border", "border-light-line", "dark:border-dark-line");
+        });
+        btn.setAttribute("aria-pressed", "true");
+        btn.classList.remove("border", "border-light-line", "dark:border-dark-line");
+        btn.classList.add("ring-2", "ring-offset-2", "ring-light-ink", "dark:ring-dark-ink", "ring-offset-light-surface", "dark:ring-offset-dark-surface");
+        var key = btn.getAttribute("data-accent");
+        applyAccent(key);
+        try { localStorage.setItem("zxhn_accent", key); } catch (e) {}
+      }
+
+      swatches.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectSwatch(btn);
+        });
+      });
+
+      try {
+        var savedAccent = localStorage.getItem("zxhn_accent");
+        if (savedAccent && ACCENTS.hasOwnProperty(savedAccent)) {
+          var target = document.querySelector('#accent-swatches button[data-accent="' + savedAccent + '"]');
+          if (target) selectSwatch(target);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+</body></html>
